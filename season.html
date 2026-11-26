@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCM Exchange — Season Pass</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --s1: #0e1116;
+      --s2: #141821;
+      --s3: #1b212c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(227, 193, 130, 0.35);
+      --gold: #c9a25d;
+      --gold-bright: #e3c182;
+      --gold-glow: rgba(201, 162, 93, 0.2);
+      --green: #34d399;
+      --green-glow: rgba(52, 211, 153, 0.2);
+      --red: #f87171;
+      --blue: #38bdf8;
+      --purple: #a855f7;
+      --text: #f3f4f6;
+      --text-dim: #8b93a3;
+      --font: 'Outfit', sans-serif;
+      --display: 'Fraunces', serif;
+      --mono: 'JetBrains Mono', monospace;
+      --r: 12px;
+      --r2: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+    header {
+      background: var(--s1);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 1.25rem; font-weight: 700; color: var(--text); font-family: var(--display); cursor: pointer; }
+    .brand span { color: var(--gold-bright); font-style: italic; }
+    .brand-badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 20px; background: rgba(227, 193, 130, 0.15); border: 1px solid var(--border-gold); color: var(--gold-bright); font-weight: 700; text-transform: uppercase; }
+
+    .header-right { display: flex; align-items: center; gap: 14px; }
+    .btn { background: var(--s2); border: 1px solid var(--border); color: var(--text); padding: 8px 16px; border-radius: var(--r); font-size: 0.88rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease; text-decoration: none; }
+    .btn:hover { background: var(--s3); border-color: var(--gold); transform: translateY(-1px); }
+
+    .container { max-width: 1440px; margin: 0 auto; padding: 28px 24px; display: flex; flex-direction: column; gap: 26px; }
+
+    /* Season Hero */
+    .season-hero {
+      background: linear-gradient(135deg, rgba(20, 24, 33, 0.95), rgba(14, 17, 22, 0.98)), url('https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1200&auto=format&fit=crop&q=60') center/cover;
+      border: 1px solid var(--border-gold);
+      border-radius: var(--r2);
+      padding: 34px 38px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left { display: flex; flex-direction: column; gap: 10px; max-width: 780px; z-index: 1; }
+    .season-tag { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-bright); display: inline-flex; align-items: center; gap: 8px; }
+    .season-title { font-family: var(--display); font-size: 2.3rem; font-weight: 700; color: #fff; line-height: 1.2; }
+    .season-desc { font-size: 0.92rem; color: var(--text-dim); line-height: 1.6; }
+    
+    .hero-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; z-index: 1; }
+    .timer-pill { background: rgba(0, 0, 0, 0.6); border: 1px solid var(--border-gold); padding: 10px 18px; border-radius: var(--r); text-align: right; backdrop-filter: blur(8px); }
+    .timer-val { font-family: var(--mono); font-size: 1.4rem; font-weight: 800; color: var(--gold-bright); }
+    .timer-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-top: 2px; }
+
+    /* Progress Overview Card */
+    .progress-card {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      padding: 26px 30px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .level-block { display: flex; flex-direction: column; gap: 8px; }
+    .level-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .level-number { font-size: 1.7rem; font-weight: 800; font-family: var(--display); color: #fff; }
+    .xp-fraction { font-family: var(--mono); font-size: 0.9rem; color: var(--gold-bright); font-weight: 700; }
+    .progress-bar-wrap { width: 100%; height: 12px; background: var(--s3); border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-bright)); transition: width 0.4s ease; }
+    
+    .stat-mini-card { background: var(--s2); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; }
+    .stat-mini-title { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); font-weight: 700; }
+    .stat-mini-val { font-size: 1.2rem; font-weight: 800; font-family: var(--mono); color: #fff; }
+
+    /* Horizontal Reward Ladder Track */
+    .track-section { display: flex; flex-direction: column; gap: 16px; }
+    .track-head { display: flex; justify-content: space-between; align-items: center; }
+    .track-title { font-size: 1.25rem; font-weight: 800; font-family: var(--display); display: flex; align-items: center; gap: 10px; }
+    
+    .ladder-scroll-container {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      padding: 14px 6px 24px 6px;
+      scroll-snap-type: x mandatory;
+    }
+    .ladder-scroll-container::-webkit-scrollbar { height: 8px; }
+    .ladder-scroll-container::-webkit-scrollbar-thumb { background: var(--s3); border-radius: 4px; border: 1px solid var(--border); }
+    
+    .tier-card {
+      min-width: 250px;
+      max-width: 250px;
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-snap-align: start;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    .tier-card:hover { transform: translateY(-3px); border-color: var(--border-gold); }
+    .tier-card.grand-prize { border-color: var(--gold); background: linear-gradient(160deg, #181510 0%, var(--s1) 100%); box-shadow: 0 0 25px rgba(227, 193, 130, 0.2); }
+    
+    .tier-card-img {
+      width: 100%;
+      height: 130px;
+      border-radius: var(--r);
+      object-fit: cover;
+      background: var(--s3);
+      border: 1px solid var(--border);
+    }
+    .tier-badge-strip { display: flex; justify-content: space-between; align-items: center; }
+    .tier-lvl-tag { font-family: var(--mono); font-weight: 800; font-size: 0.85rem; color: var(--gold-bright); }
+    .tier-cat-pill { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; background: var(--s3); color: var(--text-dim); }
+    
+    .tier-name { font-size: 0.95rem; font-weight: 700; line-height: 1.3; }
+    .tier-desc { font-size: 0.74rem; color: var(--text-dim); line-height: 1.5; min-height: 34px; }
+    .tier-xp-req { font-size: 0.72rem; color: var(--gold-bright); font-family: var(--mono); font-weight: 600; }
+
+    .claim-btn {
+      background: linear-gradient(135deg, var(--green), #10b981);
+      border: none;
+      color: #062419;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 9px;
+      border-radius: var(--r);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .claim-btn:hover { filter: brightness(1.1); box-shadow: 0 4px 15px var(--green-glow); }
+    .claimed-badge { background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.3); color: var(--green); text-align: center; padding: 8px; border-radius: var(--r); font-size: 0.78rem; font-weight: 700; }
+    .locked-badge { background: var(--s2); border: 1px solid var(--border); color: var(--text-dim); text-align: center; padding: 8px; border-radius: var(--r); font-size: 0.76rem; font-weight: 600; }
+
+    /* XP Source Guide */
+    .xp-guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .xp-card { background: var(--s1); border: 1px solid var(--border); border-radius: var(--r); padding: 18px; display: flex; gap: 14px; align-items: center; }
+    .xp-icon { font-size: 1.8rem; }
+    .xp-card-title { font-size: 0.9rem; font-weight: 700; }
+    .xp-card-val { font-size: 0.78rem; color: var(--gold-bright); font-family: var(--mono); font-weight: 700; margin-top: 2px; }
+
+    #toast { position: fixed; bottom: 24px; right: 24px; background: var(--s1); border: 1px solid var(--gold); color: var(--text); padding: 12px 20px; border-radius: var(--r); box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: none; z-index: 1000; font-weight: 600; }
+
+    @media(max-width: 900px) {
+      .season-hero { flex-direction: column; align-items: flex-start; }
+      .hero-right { align-items: flex-start; }
+      .progress-card { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand" onclick="window.location.href='/hub'">
+      PCM <span>Season Pass</span>
+      <span class="brand-badge">SEASON LADDER</span>
+    </div>
+    <div class="header-right">
+      <div class="btn" style="color:var(--gold-bright);font-family:var(--mono);" id="head-gems-pill">0 💎</div>
+      <a href="/hub" class="btn">🏠 Hub</a>
+      <a href="/trade" class="btn">🤝 Trade Floor</a>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Hero Banner -->
+    <div class="season-hero">
+      <div class="hero-left">
+        <div class="season-tag" id="season-number-tag">🏆 ACTIVE SEASON</div>
+        <div class="season-title" id="season-theme-title">Season 1: Neon Underworld</div>
+        <div class="season-desc" id="season-theme-desc">Grind Season XP across the meme economy. Reach Level 10 to claim the Limited Cyber-Phantom Hypercar! All garage vehicles stay permanent forever.</div>
+      </div>
+      <div class="hero-right">
+        <div class="timer-pill">
+          <div class="timer-val" id="countdown-timer">--d --h</div>
+          <div class="timer-label">Season Reset In</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Card -->
+    <div class="progress-card">
+      <div class="level-block">
+        <div class="level-head">
+          <div class="level-number" id="player-level-text">Level 1</div>
+          <div class="xp-fraction" id="player-xp-fraction">0 / 250 XP</div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="player-progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="stat-mini-card">
+        <div class="stat-mini-title">⚡ Passive Booster</div>
+        <div class="stat-mini-val" id="player-booster-text">+0% Income</div>
+      </div>
+
+      <div class="stat-mini-card">
+        <div class="stat-mini-title">👑 Unlocked Title</div>
+        <div class="stat-mini-val" style="font-size:0.95rem;color:var(--gold-bright);" id="player-title-text">Initiate</div>
+      </div>
+    </div>
+
+    <!-- Horizontal Ladder Section -->
+    <div class="track-section">
+      <div class="track-head">
+        <div class="track-title">
+          <span>🎁</span> Seasonal Milestone Ladder (Levels 1 — 10)
+        </div>
+        <span style="font-size:0.8rem;color:var(--text-dim);">Scroll horizontally to view all tiers</span>
+      </div>
+
+      <div class="ladder-scroll-container" id="ladder-track">
+        <div style="color:var(--text-dim);font-size:0.85rem;">Loading season pass rewards...</div>
+      </div>
+    </div>
+
+    <!-- XP Sources Guide -->
+    <div class="track-section">
+      <div class="track-title">
+        <span>⚡</span> How to Earn Season XP
+      </div>
+
+      <div class="xp-guide-grid">
+        <div class="xp-card">
+          <div class="xp-icon">📈</div>
+          <div>
+            <div class="xp-card-title">Meme Stock Trading</div>
+            <div class="xp-card-val">+50 XP per buy / sell</div>
+          </div>
+        </div>
+
+        <div class="xp-card">
+          <div class="xp-icon">🤝</div>
+          <div>
+            <div class="xp-card-title">Universal Trades</div>
+            <div class="xp-card-val">+100 XP per completed trade</div>
+          </div>
+        </div>
+
+        <div class="xp-card">
+          <div class="xp-icon">🏢</div>
+          <div>
+            <div class="xp-card-title">Business Empire</div>
+            <div class="xp-card-val">+75 XP per revenue collection</div>
+          </div>
+        </div>
+
+        <div class="xp-card">
+          <div class="xp-icon">💼</div>
+          <div>
+            <div class="xp-card-title">Daily Streak &amp; Work</div>
+            <div class="xp-card-val">+100 XP daily reward</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    let _currentUserId = "823861966664892417";
+
+    function getAuthHeaders() {
+      const headers = { 'Content-Type': 'application/json' };
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlUid = urlParams.get('user_id') || urlParams.get('uid');
+        if (urlUid) {
+          _currentUserId = String(urlUid);
+          localStorage.setItem('pcm_session_v1', JSON.stringify({ user_id: urlUid }));
+        } else {
+          let s = localStorage.getItem('pcm_session_v1') || localStorage.getItem('pcm_session');
+          if (s) {
+            const parsed = JSON.parse(s);
+            _currentUserId = String(parsed.user_id || parsed.id || _currentUserId);
+          }
+        }
+      } catch {}
+      headers['x-user-id'] = _currentUserId;
+      return headers;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3000);
+    }
+
+    async function loadSeasonData() {
+      try {
+        const res = await fetch('/api/season/progress', { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.ok) {
+          renderSeason(data);
+        }
+
+        // Also fetch season time remaining
+        const sRes = await fetch('/admin/season', { headers: getAuthHeaders() });
+        const sData = await sRes.json();
+        if (sData.ok && sData.season) {
+          document.getElementById('countdown-timer').textContent = `${sData.season.days_remaining}d ${sData.season.hours_remaining}h`;
+        }
+      } catch (err) {
+        console.error("Failed to load season:", err);
+      }
+    }
+
+    function renderSeason(data) {
+      document.getElementById('season-number-tag').textContent = `🏆 SEASON ${data.season_number || 1}`;
+      document.getElementById('season-theme-title').textContent = data.theme_name || "Season 1: Neon Underworld";
+      document.getElementById('player-level-text').textContent = `Level ${data.season_level || 1}`;
+      document.getElementById('player-xp-fraction').textContent = `${(data.season_xp || 0).toLocaleString()} XP`;
+      document.getElementById('player-progress-fill').style.width = `${data.progress_pct || 0}%`;
+      document.getElementById('player-booster-text').textContent = `+${data.passive_booster_pct || 0}% Income`;
+      document.getElementById('player-title-text').textContent = data.active_title || "Initiate";
+
+      // Render horizontal track
+      const track = document.getElementById('ladder-track');
+      const tiers = data.tiers || [];
+
+      if (!tiers.length) {
+        track.innerHTML = '<div style="color:var(--text-dim);">No tiers configured.</div>';
+        return;
+      }
+
+      track.innerHTML = tiers.map(t => {
+        const isGrand = t.level === 10 || t.is_grand_prize;
+        // Use real photos catalog if no server-provided image_url
+        let img = t.image_url;
+        if (!img) {
+          const cat = (t.category || t.type || '').toLowerCase();
+          const catalog = [
+            "https://images.unsplash.com/photo-1599707367072-cd6ada2bc375?w=600",
+            "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=600",
+            "https://images.unsplash.com/photo-1615655406736-b37c4fabf923?w=600",
+            "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600",
+            "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600",
+            "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600",
+            "https://images.unsplash.com/photo-1561948955-570b270e7c36?w=600",
+            "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600",
+            "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=600",
+            "https://images.unsplash.com/photo-1617788138017-80ad40651399?w=600"
+          ];
+          img = catalog[(t.level - 1) % catalog.length];
+        }
+        
+        let actionHtml = '';
+        if (t.claimed) {
+          actionHtml = `<div class="claimed-badge">✅ Claimed</div>`;
+        } else if (t.unlocked) {
+          actionHtml = `<button class="claim-btn" onclick="claimReward(${t.level})">🎁 Claim Reward</button>`;
+        } else {
+          actionHtml = `<div class="locked-badge">🔒 Level ${t.level} (${t.xp_required.toLocaleString()} XP)</div>`;
+        }
+
+        return `
+          <div class="tier-card ${isGrand ? 'grand-prize' : ''}">
+            <img class="tier-card-img" src="${img}" alt="${t.reward_name}" />
+            <div class="tier-badge-strip">
+              <span class="tier-lvl-tag">TIER ${t.level}</span>
+              <span class="tier-cat-pill">${t.category || t.type}</span>
+            </div>
+            <div class="tier-name">${escHtml(t.reward_name)}</div>
+            <div class="tier-desc">${escHtml(t.desc || '')}</div>
+            <div class="tier-xp-req">Req: ${t.xp_required.toLocaleString()} XP</div>
+            ${actionHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function claimReward(lvl) {
+      try {
+        const res = await fetch('/api/season/claim', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ level: lvl }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showToast(data.message || '🎉 Reward claimed!');
+          loadSeasonData();
+        } else {
+          showToast('⚠️ ' + (data.error || 'Failed to claim'));
+        }
+      } catch (_) {
+        showToast('⚠️ Error claiming reward');
+      }
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    loadSeasonData();
+  </script>
+</body>
+</html>

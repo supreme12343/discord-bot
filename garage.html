@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PCM Garage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070809;--s1:#0e1116;--s2:#141821;--s3:#1b212c;
+  --border:#23293580;--border2:#343d4f;
+  --green:#1f9d5c;--green-bright:#34d399;--green-glow:rgba(52,211,153,.18);
+  --red:#e5534b;--red-glow:rgba(229,83,75,.18);
+  --gold:#c9a25d;--gold-bright:#e3c182;--gold-glow:rgba(201,162,93,.22);
+  --blue:#6ca8e8;--purple:#b598e8;--orange:#e8a86c;
+  --text:#eef0f3;--text-dim:#8b93a3;--text-muted:#565d6c;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --display:'Fraunces','Georgia',serif;
+  --mono:'IBM Plex Mono','SF Mono','Fira Code',monospace;
+  --r:10px;--r2:16px;--r3:22px;
+  --shadow-card:0 24px 70px -28px rgba(0,0,0,.8);
+  --glass:rgba(20,24,33,.55);
+}
+[data-theme="light"]{
+  --bg:#f3f0e9;--s1:#ffffff;--s2:#f1ede4;--s3:#e9e3d6;
+  --border:#dcd5c5cc;--border2:#cdc4ae;
+  --text:#272318;--text-dim:#7a7263;--text-muted:#a59c89;
+  --gold:#a9783c;--gold-bright:#a9783c;--glass:rgba(255,255,255,.6);
+}
+html{font-size:14px}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden;position:relative;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+.aurora{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.aurora span{position:absolute;display:block;border-radius:50%;filter:blur(80px);opacity:.5;mix-blend-mode:screen}
+.aurora .a1{width:46vw;height:46vw;left:-8vw;top:-10vw;background:radial-gradient(circle,rgba(201,162,93,.55),transparent 70%);animation:floatA 18s ease-in-out infinite alternate}
+.aurora .a2{width:42vw;height:42vw;right:-6vw;top:6vw;background:radial-gradient(circle,rgba(232,168,108,.40),transparent 70%);animation:floatB 22s ease-in-out infinite alternate}
+.aurora .a3{width:50vw;height:50vw;left:25vw;bottom:-20vw;background:radial-gradient(circle,rgba(108,168,232,.35),transparent 70%);animation:floatC 26s ease-in-out infinite alternate}
+@keyframes floatA{to{transform:translate(8vw,6vw) scale(1.15)}}
+@keyframes floatB{to{transform:translate(-7vw,5vw) scale(1.2)}}
+@keyframes floatC{to{transform:translate(4vw,-8vw) scale(1.1)}}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::selection{background:var(--gold-glow);color:var(--gold-bright)}
+
+#login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:28px;padding:20px}
+.login-logo{font-family:var(--display);font-size:2.8rem;font-weight:600;letter-spacing:-.01em}
+.login-logo span{color:var(--gold-bright);font-style:italic}
+.login-sub{font-size:.85rem;color:var(--text-dim);text-align:center;max-width:320px;line-height:1.7}
+.login-box{background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--border2);border-radius:var(--r2);padding:36px;width:340px;box-shadow:var(--shadow-card)}
+.token-checking{text-align:center;padding:20px 0}
+.token-spinner{width:30px;height:30px;border:2.5px solid var(--border2);border-top-color:var(--gold-bright);border-radius:50%;animation:spin .85s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.token-error-icon{font-size:2.2rem;text-align:center;margin-bottom:10px}
+.token-error-msg{font-size:.95rem;color:var(--gold-bright);text-align:center;margin-bottom:8px;font-weight:700;font-family:var(--display)}
+.token-error-sub{font-size:.78rem;color:var(--text-dim);text-align:center;line-height:1.65}
+.token-error-sub strong{color:var(--text)}
+
+header{background:rgba(10,12,16,.6);backdrop-filter:blur(16px) saturate(150%);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:11px;font-size:1.05rem;font-weight:700;font-family:var(--display);cursor:pointer;transition:opacity .2s}
+.logo:hover{opacity:.8}
+.logo-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:800;color:#1a1305;font-family:var(--sans);background:linear-gradient(135deg,var(--gold-bright),var(--gold));box-shadow:0 4px 18px -4px rgba(201,162,93,.6)}
+.header-center{display:flex;gap:2px;background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:3px}
+.nav-btn{background:none;border:none;color:var(--text-dim);padding:8px 16px;border-radius:9px;cursor:pointer;font-size:.81rem;font-weight:600;transition:all .2s}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:#0a0c10;background:linear-gradient(135deg,var(--gold-bright),var(--gold));box-shadow:0 2px 12px -2px rgba(201,162,93,.5)}
+.header-right{display:flex;align-items:center;gap:12px}
+.balance-pill{background:var(--gold-glow);border:1px solid rgba(201,162,93,.3);padding:6px 14px;border-radius:14px;font-family:var(--mono);font-size:.8rem;color:var(--gold-bright);font-weight:600}
+.user-chip{display:flex;align-items:center;gap:9px;background:var(--s2);border:1px solid var(--border);padding:5px 13px 5px 6px;border-radius:22px}
+.user-chip-avatar{width:26px;height:26px;border-radius:50%;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.user-chip-name{font-size:.78rem;font-weight:600}
+.icon-btn{width:36px;height:36px;border-radius:10px;background:var(--s2);border:1px solid var(--border);color:var(--text-dim);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.icon-btn:hover{color:var(--gold-bright);border-color:var(--gold);transform:rotate(25deg)}
+
+.page{display:none;max-width:1280px;margin:0 auto;padding:30px 24px 60px}
+.page.active{display:block}
+.reveal{opacity:0;transform:translateY(20px);animation:reveal .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes reveal{to{opacity:1;transform:none}}
+.d1{animation-delay:.05s}.d2{animation-delay:.13s}.d3{animation-delay:.21s}
+
+.garage-hero{position:relative;background:linear-gradient(150deg,var(--s2),var(--s1));border:1px solid var(--border2);border-radius:var(--r3);padding:34px 40px;margin-bottom:24px;overflow:hidden;box-shadow:var(--shadow-card)}
+.garage-hero::before{content:"";position:absolute;top:-40%;right:-10%;width:420px;height:420px;background:radial-gradient(circle,var(--gold-glow),transparent 70%);pointer-events:none;animation:floatA 14s ease-in-out infinite alternate}
+.garage-hero h1{font-family:var(--display);font-size:2.3rem;font-weight:700;letter-spacing:-.01em;position:relative;z-index:1}
+.garage-hero p{color:var(--text-dim);font-size:.9rem;margin-top:6px;position:relative;z-index:1;font-style:italic}
+.hero-stats{display:flex;gap:26px;margin-top:20px;position:relative;z-index:1;flex-wrap:wrap}
+.hero-stat .v{font-family:var(--display);font-size:1.6rem;font-weight:800;color:var(--gold-bright)}
+.hero-stat .l{font-size:.64rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);font-weight:700}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.filter-btn{background:var(--s1);border:1px solid var(--border);color:var(--text-dim);padding:8px 16px;border-radius:20px;cursor:pointer;font-size:.8rem;font-weight:600;transition:all .2s}
+.filter-btn:hover{color:var(--text);border-color:var(--border2)}
+.filter-btn.active{color:#0a0c10;background:linear-gradient(135deg,var(--gold-bright),var(--gold));border-color:transparent}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:18px}
+.v-card{position:relative;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,border-color .25s,box-shadow .25s}
+.v-card:hover{transform:translateY(-4px);border-color:var(--border2);box-shadow:0 24px 50px -24px rgba(0,0,0,.75)}
+.v-card.owned{border-color:rgba(52,211,153,.45)}
+.v-banner{height:120px;display:flex;align-items:center;justify-content:center;font-size:3.4rem;position:relative;background:linear-gradient(135deg,var(--s3),var(--s2));background-size:cover;background-position:center}
+.v-banner.t1{background:linear-gradient(135deg,#1b212c,#141821)}
+.v-banner.t2{background:linear-gradient(135deg,#1d2a3a,#141821)}
+.v-banner.t3{background:linear-gradient(135deg,#2a2236,#141821)}
+.v-banner.t4{background:linear-gradient(135deg,#3a2a1d,#141821)}
+.v-banner.t5{background:linear-gradient(135deg,#3a1d2a,#141821)}
+.v-tier{position:absolute;top:10px;left:10px;font-family:var(--mono);font-size:.62rem;font-weight:700;color:var(--gold-bright);background:rgba(0,0,0,.4);border:1px solid var(--border2);padding:3px 8px;border-radius:7px}
+.v-owned-badge{position:absolute;top:10px;right:10px;font-size:.62rem;font-weight:800;color:#0a0c10;background:var(--green-bright);padding:3px 9px;border-radius:7px;letter-spacing:.04em}
+.v-body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.v-name{font-family:var(--display);font-size:1.12rem;font-weight:600;line-height:1.2}
+.v-cat{font-size:.64rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);font-weight:700}
+.v-desc{font-size:.78rem;color:var(--text-dim);line-height:1.5}
+.v-perk{font-size:.74rem;color:var(--gold-bright);background:var(--gold-glow);border:1px solid rgba(201,162,93,.25);border-radius:8px;padding:8px 10px;line-height:1.45}
+.v-price-row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px}
+.v-price{font-family:var(--mono);font-weight:700;font-size:1rem;color:var(--text)}
+.v-resale{font-family:var(--mono);font-size:.68rem;color:var(--text-dim)}
+.v-actions{padding:0 16px 16px;display:flex;gap:8px}
+.btn{flex:1;padding:11px;border:none;border-radius:var(--r);font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:var(--sans)}
+.btn.gold{background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#1a1305}
+.btn.gold:hover{filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 12px 30px -10px rgba(201,162,93,.6)}
+.btn.ghost{background:var(--s2);border:1px solid var(--border2);color:var(--text)}
+.btn.ghost:hover{border-color:var(--red);color:var(--red)}
+.btn.sm{padding:8px 12px;font-size:.74rem}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none;transform:none;box-shadow:none}
+
+.section-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--text-dim);margin:30px 0 14px;font-weight:700}
+
+/* admin */
+.admin-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.admin-wrap{grid-template-columns:1fr}}
+.panel{background:linear-gradient(160deg,var(--s2),var(--s1));border:1px solid var(--border2);border-radius:var(--r2);padding:24px}
+.panel-title{font-family:var(--display);font-size:1.15rem;font-weight:600;margin-bottom:14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);font-weight:700;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;background:var(--s1);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);padding:10px 12px;font-size:.85rem;font-family:var(--sans)}
+.field textarea{resize:vertical;min-height:54px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-list{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow-y:auto}
+.admin-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--s1);border:1px solid var(--border);border-radius:var(--r);font-size:.82rem}
+.admin-item .em{font-size:1.1rem}
+.admin-item .nm{flex:1;font-weight:600}
+.admin-item .pr{font-family:var(--mono);font-size:.72rem;color:var(--gold-bright)}
+.admin-item .badge-custom{font-size:.58rem;background:var(--purple);color:#0a0c10;padding:2px 6px;border-radius:5px;font-weight:800}
+.admin-item button{background:var(--s2);border:1px solid var(--border2);color:var(--text-dim);border-radius:7px;padding:5px 8px;font-size:.7rem;cursor:pointer}
+.admin-item button:hover{color:var(--text)}
+.admin-item button.del:hover{color:var(--red);border-color:var(--red)}
+
+.toast{position:fixed;bottom:26px;right:26px;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--border2);border-radius:var(--r);padding:14px 20px;font-size:.85rem;z-index:1000;transform:translateY(90px);opacity:0;transition:all .4s cubic-bezier(.2,.8,.2,1);box-shadow:var(--shadow-card);font-weight:600}
+.toast.show{transform:none;opacity:1}
+.toast.success{border-color:rgba(52,211,153,.4);color:var(--green-bright)}
+.toast.error{border-color:rgba(229,83,75,.4);color:var(--red)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:1001}
+.empty{text-align:center;padding:60px 20px;color:var(--text-dim)}
+.empty-icon{font-size:3rem;margin-bottom:14px;opacity:.6}
+
+.settings-backdrop{position:fixed;inset:0;background:rgba(5,6,9,.7);backdrop-filter:blur(3px);z-index:299;opacity:0;visibility:hidden;transition:opacity .25s}
+.settings-backdrop.open{opacity:1;visibility:visible}
+.settings-panel{position:fixed;top:0;right:0;height:100vh;width:340px;max-width:92vw;background:linear-gradient(160deg,var(--s2),var(--s1));border-left:1px solid var(--border2);z-index:300;padding:24px;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.settings-panel.open{transform:none}
+.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.settings-title{font-family:var(--display);font-size:1.2rem}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
+.theme-toggle{position:relative;width:50px;height:28px;border-radius:16px;border:1px solid var(--border2);background:var(--s1);cursor:pointer}
+.theme-toggle-thumb{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--gold-bright),var(--gold));transition:transform .25s}
+.theme-toggle.on .theme-toggle-thumb{transform:translateX(22px)}
+.close-x{background:var(--s2);border:1px solid var(--border);color:var(--text-dim);width:34px;height:34px;border-radius:var(--r);cursor:pointer;font-size:1rem}
+</style>
+</head>
+<body>
+<div class="aurora"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+<div class="grain"></div>
+<canvas id="confetti"></canvas>
+
+<div id="login-screen">
+  <div class="login-logo">PCM <span>Garage</span></div>
+  <div class="login-sub">Cars, bikes, yachts and private jets — every asset grants a passive perk.</div>
+  <div class="login-box" id="login-box-content">
+    <div class="token-checking"><div class="token-spinner"></div><div>Verifying your access link…</div></div>
+  </div>
+</div>
+
+<header>
+  <div class="logo" onclick="window.location.href='/hub'"><div class="logo-icon">P</div> PCM Exchange</div>
+  <div class="header-center">
+    <button class="nav-btn" onclick="window.location.href='/market'">📊 Market</button>
+    <button class="nav-btn" onclick="window.location.href='/business'">💼 Business</button>
+    <button class="nav-btn" onclick="window.location.href='/empire'">👑 Empire</button>
+    <button class="nav-btn active" onclick="showPage('shop',this)">🚗 Garage</button>
+    <button class="nav-btn" id="admin-nav" style="display:none" onclick="showPage('admin',this)">⚙ Admin</button>
+  </div>
+  <div class="header-right">
+    <div class="balance-pill" id="header-balance">0 💎</div>
+    <button class="icon-btn" onclick="toggleSettings()" title="Settings">⚙</button>
+    <div class="user-chip"><div class="user-chip-avatar">👤</div><span class="user-chip-name" id="header-name">—</span></div>
+  </div>
+</header>
+
+<div class="settings-backdrop" id="settings-backdrop" onclick="closeSettings()"></div>
+<div class="settings-panel" id="settings-panel">
+  <div class="settings-head"><div class="settings-title">⚙ Settings</div><button class="close-x" onclick="closeSettings()">✕</button></div>
+  <div class="settings-row"><div><div>Theme</div><div style="font-size:.72rem;color:var(--text-dim)">Dark / light mode</div></div>
+    <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()"><span class="theme-toggle-thumb"></span></button></div>
+</div>
+
+<!-- ===== SHOP ===== -->
+<div class="page active" id="page-shop">
+  <div class="garage-hero reveal d1">
+    <h1>🚗 The Garage</h1>
+    <p>Collect cars, bikes, yachts and aircraft. Every asset stacks a passive perk across your empire.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="v" id="stat-owned">0</div><div class="l">Assets Owned</div></div>
+      <div class="hero-stat"><div class="v" id="stat-value">0 💎</div><div class="l">Collection Value</div></div>
+      <div class="hero-stat"><div class="v" id="stat-perks">0</div><div class="l">Active Perks</div></div>
+    </div>
+  </div>
+  <div class="filters reveal d2" id="filters"></div>
+  <div class="grid reveal d3" id="grid"></div>
+</div>
+
+<!-- ===== ADMIN ===== -->
+<div class="page" id="page-admin">
+  <div class="section-label">⚙ Admin · Manage Vehicles</div>
+  <div class="admin-wrap">
+    <div class="panel">
+      <div class="panel-title" id="admin-form-title">➕ Add / Edit Vehicle</div>
+      <div class="field"><label>Key (unique id, e.g. bugatti)</label><input id="a-key" placeholder="lowercase_no_spaces"></div>
+      <div class="row2">
+        <div class="field"><label>Name</label><input id="a-name" placeholder="Bugatti Chiron"></div>
+        <div class="field"><label>Emoji</label><input id="a-emoji" placeholder="🏎️"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Category</label>
+          <select id="a-category"><option>Cars</option><option>Bikes</option><option>Water</option><option>Air</option><option>Flex</option></select></div>
+        <div class="field"><label>Tier (1-5)</label><input id="a-tier" type="number" value="3" min="1" max="5"></div>
+      </div>
+      <div class="field"><label>Description</label><textarea id="a-desc" placeholder="Short flavour text"></textarea></div>
+      <div class="row2">
+        <div class="field"><label>Price 💎</label><input id="a-price" type="number" value="1000000"></div>
+        <div class="field"><label>Resale (0-1)</label><input id="a-resale" type="number" step="0.05" value="0.6"></div>
+      </div>
+      <div class="field"><label>Perk text</label><input id="a-perk" placeholder="+10% income on all properties."></div>
+      <div class="row2">
+        <div class="field"><label>Perk type</label>
+          <select id="a-perktype">
+            <option value="">none / cosmetic</option>
+            <option value="property_collect_bonus">property_collect_bonus</option>
+            <option value="biz_collect_bonus">biz_collect_bonus</option>
+            <option value="all_collect_bonus">all_collect_bonus</option>
+            <option value="property_income_mult">property_income_mult</option>
+            <option value="all_income_mult">all_income_mult</option>
+            <option value="biz_cooldown_reduction">biz_cooldown_reduction</option>
+            <option value="daily_bonus">daily_bonus</option>
+            <option value="godmode">godmode</option>
+          </select></div>
+        <div class="field"><label>Perk value</label><input id="a-perkvalue" type="number" step="0.01" value="0"></div>
+      </div>
+      <div class="field"><label>Image URL (optional banner)</label><input id="a-image" placeholder="https://...jpg"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn gold" onclick="adminSave()">💾 Save Vehicle</button>
+        <button class="btn ghost" onclick="adminReset()">Clear</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">📋 Current Catalogue</div>
+      <div class="admin-list" id="admin-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPERUSER_ID="823861966664892417";
+const PCM_SESSION_KEY="pcm_session_v1";
+function saveSession(uid,username){try{localStorage.setItem(PCM_SESSION_KEY,JSON.stringify({user_id:uid,username}));}catch{}}
+function loadSession(){try{const r=localStorage.getItem(PCM_SESSION_KEY);return r?JSON.parse(r):null;}catch{return null;}}
+function clearSession(){try{localStorage.removeItem(PCM_SESSION_KEY);}catch{}}
+
+const API={
+  state:(uid)=>fetch("/garage.json?user_id="+uid+"&t="+Date.now()).then(r=>r.json()).catch(()=>null),
+  post:(ep,b)=>fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json()),
+};
+
+let currentUser=null, state=null, activeFilter="All", editingKey=null;
+const CATS=["All","Cars","Bikes","Water","Air","Flex"];
+const fmtN=v=>Math.round(v).toLocaleString();
+
+async function initLogin(){
+  const box=document.getElementById("login-box-content");
+  const params=new URLSearchParams(window.location.search);
+  const token=params.get("token");
+  if(token){
+    try{
+      const res=await fetch("/auth/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token})});
+      const data=await res.json();
+      if(res.ok&&data.ok){window.history.replaceState({},"",window.location.pathname);saveSession(data.user_id,data.username);loginAs(data.user_id,data.username);return;}
+    }catch{}
+  }
+  const saved=loadSession();
+  if(saved&&saved.user_id){
+    try{
+      const res=await fetch("/auth/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user_id:saved.user_id})});
+      const data=await res.json();
+      if(res.ok&&data.ok){loginAs(data.user_id,data.username);return;}
+    }catch{loginAs(saved.user_id,saved.username);return;}
+    clearSession();
+  }
+  box.innerHTML=`<div class="token-error-icon">🔒</div><div class="token-error-msg">Access Restricted</div>
+    <div class="token-error-sub">This dashboard needs a personal link.<br><br>Run <strong>/hub</strong> in Discord to get yours.</div>`;
+}
+function loginAs(uid,username){
+  currentUser={id:uid,name:username||"User "+uid.slice(-4),isAdmin:uid===SUPERUSER_ID};
+  saveSession(uid,currentUser.name);
+  document.getElementById("login-screen").style.display="none";
+  document.getElementById("header-name").textContent=currentUser.name;
+  if(currentUser.isAdmin)document.getElementById("admin-nav").style.display="";
+  startApp();
+}
+
+const SET_KEY="pcm_settings_v1";
+let settings={theme:"dark"};
+try{settings={...settings,...JSON.parse(localStorage.getItem(SET_KEY)||"{}")};}catch{}
+function applySettings(){document.documentElement.setAttribute("data-theme",settings.theme);document.getElementById("theme-toggle").classList.toggle("on",settings.theme==="light");}
+function toggleTheme(){settings.theme=settings.theme==="light"?"dark":"light";try{localStorage.setItem(SET_KEY,JSON.stringify(settings));}catch{}applySettings();}
+function toggleSettings(){document.getElementById("settings-panel").classList.toggle("open");document.getElementById("settings-backdrop").classList.toggle("open");}
+function closeSettings(){document.getElementById("settings-panel").classList.remove("open");document.getElementById("settings-backdrop").classList.remove("open");}
+
+function showPage(id,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");
+  if(btn)btn.classList.add("active");
+  if(id==="admin")renderAdminList();
+}
+
+async function startApp(){applySettings();renderFilters();await loadState();}
+
+async function loadState(){
+  const d=await API.state(currentUser.id);
+  if(!d||!d.ok)return;
+  state=d;
+  document.getElementById("header-balance").textContent=fmtN(d.balance)+" 💎";
+  const owned=d.owned_keys||[];
+  const value=(d.owned||[]).reduce((s,o)=>s+(state.catalogue[o.key]?state.catalogue[o.key].price:0),0);
+  document.getElementById("stat-owned").textContent=owned.length;
+  document.getElementById("stat-value").textContent=fmtN(value)+" 💎";
+  document.getElementById("stat-perks").textContent=Object.keys(d.perks||{}).length;
+  renderGrid();
+}
+
+function renderFilters(){
+  document.getElementById("filters").innerHTML=CATS.map(c=>
+    `<button class="filter-btn ${c===activeFilter?'active':''}" onclick="setFilter('${c}',this)">${c}</button>`).join("");
+}
+function setFilter(c,btn){activeFilter=c;document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");renderGrid();}
+
+function renderGrid(){
+  if(!state)return;
+  const owned=new Set(state.owned_keys||[]);
+  const entries=Object.entries(state.catalogue)
+    .filter(([k,a])=>activeFilter==="All"||a.category===activeFilter)
+    .sort((x,y)=>x[1].price-y[1].price);
+  if(!entries.length){document.getElementById("grid").innerHTML=`<div class="empty"><div class="empty-icon">🚗</div>No vehicles in this category.</div>`;return;}
+  document.getElementById("grid").innerHTML=entries.map(([key,a])=>{
+    const isOwned=owned.has(key);
+    const canAfford=state.balance>=a.price;
+    const banner=a.image_url?`style="background-image:url('${a.image_url}')"`:"";
+    const emojiShow=a.image_url?"":a.emoji;
+    return `<div class="v-card ${isOwned?'owned':''}">
+      <div class="v-banner t${a.tier||1}" ${banner}>${emojiShow}
+        <span class="v-tier">TIER ${a.tier||1}</span>
+        ${isOwned?'<span class="v-owned-badge">OWNED</span>':''}
+      </div>
+      <div class="v-body">
+        <div class="v-cat">${a.category}</div>
+        <div class="v-name">${a.emoji} ${a.name}</div>
+        <div class="v-desc">${a.desc||""}</div>
+        <div class="v-perk">🎯 ${a.perk||"No perk."}</div>
+        <div class="v-price-row">
+          <span class="v-price">${fmtN(a.price)} 💎</span>
+          <span class="v-resale">resale ${Math.round((a.resale||0.5)*100)}%</span>
+        </div>
+      </div>
+      <div class="v-actions">
+        ${isOwned
+          ? `<button class="btn ghost" onclick="sell('${key}')">Sell · ${fmtN(a.price*(a.resale||0.5))} 💎</button>`
+          : `<button class="btn gold" ${canAfford?'':'disabled'} onclick="buy('${key}')">${canAfford?'Buy':'Locked'}</button>`}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function buy(key){
+  const res=await API.post("/garage/buy",{user_id:currentUser.id,username:currentUser.name,key});
+  if(res.ok){toast(`${res.name} purchased!`,"success");fireConfetti();await loadState();}
+  else toast(res.error||"Purchase failed.","error");
+}
+async function sell(key){
+  const res=await API.post("/garage/sell",{user_id:currentUser.id,username:currentUser.name,key});
+  if(res.ok){toast(`Sold ${res.name} for ${fmtN(res.received)} 💎.`,"success");await loadState();}
+  else toast(res.error||"Sale failed.","error");
+}
+
+// ── ADMIN ──
+function renderAdminList(){
+  if(!state)return;
+  const builtins=["beater","sedan","suv","sports_car","muscle_car","classic_car","supercar","hypercar","f1_car","dirt_bike","motorcycle","cruiser","superbike","hyperbike","jetski","speedboat","sailboat","yacht","superyacht","mega_yacht","drone","glider","helicopter","biplane","private_jet","airliner","space_rocket","silver_ring","gold_chain","ruby_pendant","diamond_watch","platinum_chain","crown"];
+  const entries=Object.entries(state.catalogue).sort((x,y)=>x[1].price-y[1].price);
+  document.getElementById("admin-list").innerHTML=entries.map(([key,a])=>{
+    const custom=!builtins.includes(key);
+    return `<div class="admin-item">
+      <span class="em">${a.emoji}</span>
+      <span class="nm">${a.name} <span style="color:var(--text-muted);font-family:var(--mono);font-size:.7rem">(${key})</span> ${custom?'<span class="badge-custom">CUSTOM</span>':''}</span>
+      <span class="pr">${fmtN(a.price)} 💎</span>
+      <button onclick='adminEdit(${JSON.stringify(key)})'>✏️</button>
+      ${custom?`<button class="del" onclick='adminDelete(${JSON.stringify(key)})'>🗑️</button>`:''}
+    </div>`;
+  }).join("");
+}
+function adminEdit(key){
+  const a=state.catalogue[key];if(!a)return;editingKey=key;
+  document.getElementById("admin-form-title").textContent="✏️ Editing: "+a.name;
+  document.getElementById("a-key").value=key;
+  document.getElementById("a-name").value=a.name||"";
+  document.getElementById("a-emoji").value=a.emoji||"";
+  document.getElementById("a-category").value=a.category||"Cars";
+  document.getElementById("a-tier").value=a.tier||1;
+  document.getElementById("a-desc").value=a.desc||"";
+  document.getElementById("a-price").value=a.price||0;
+  document.getElementById("a-resale").value=a.resale||0.5;
+  document.getElementById("a-perk").value=a.perk||"";
+  document.getElementById("a-perktype").value=a.perk_type||"";
+  document.getElementById("a-perkvalue").value=a.perk_value||0;
+  document.getElementById("a-image").value=a.image_url||"";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function adminReset(){
+  editingKey=null;
+  document.getElementById("admin-form-title").textContent="➕ Add / Edit Vehicle";
+  ["a-key","a-name","a-emoji","a-desc","a-perk","a-image"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("a-tier").value=3;document.getElementById("a-price").value=1000000;
+  document.getElementById("a-resale").value=0.6;document.getElementById("a-perkvalue").value=0;
+  document.getElementById("a-perktype").value="";document.getElementById("a-category").value="Cars";
+}
+async function adminSave(){
+  const asset={
+    key:document.getElementById("a-key").value,
+    name:document.getElementById("a-name").value,
+    emoji:document.getElementById("a-emoji").value,
+    category:document.getElementById("a-category").value,
+    tier:document.getElementById("a-tier").value,
+    desc:document.getElementById("a-desc").value,
+    price:document.getElementById("a-price").value,
+    resale:document.getElementById("a-resale").value,
+    perk:document.getElementById("a-perk").value,
+    perk_type:document.getElementById("a-perktype").value,
+    perk_value:document.getElementById("a-perkvalue").value,
+    image_url:document.getElementById("a-image").value,
+  };
+  const res=await API.post("/garage/admin/save",{user_id:currentUser.id,asset});
+  if(res.ok){toast("Vehicle saved.","success");adminReset();await loadState();renderAdminList();}
+  else toast(res.error||"Save failed.","error");
+}
+async function adminDelete(key){
+  if(!confirm("Delete "+key+"?"))return;
+  const res=await API.post("/garage/admin/delete",{user_id:currentUser.id,key});
+  if(res.ok){toast("Deleted.","success");await loadState();renderAdminList();}
+  else toast(res.error||"Delete failed.","error");
+}
+
+function fireConfetti(){
+  const c=document.getElementById("confetti"),ctx=c.getContext("2d");
+  c.width=innerWidth;c.height=innerHeight;
+  const colors=["#e3c182","#c9a25d","#34d399","#6ca8e8","#e8a86c"];
+  const parts=Array.from({length:120},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*16,vy:Math.random()*-16-4,g:.5,r:Math.random()*6+3,c:colors[Math.floor(Math.random()*colors.length)],life:1}));
+  let frame=0;
+  (function anim(){ctx.clearRect(0,0,c.width,c.height);frame++;parts.forEach(p=>{p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.life-=.012;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.r,p.r);});ctx.globalAlpha=1;if(frame<120)requestAnimationFrame(anim);else ctx.clearRect(0,0,c.width,c.height);})();
+}
+function toast(msg,type="success"){const el=document.getElementById("toast");el.textContent=msg;el.className="toast "+type+" show";setTimeout(()=>el.classList.remove("show"),3400);}
+
+applySettings();
+initLogin();
+</script>
+</body>
+</html>

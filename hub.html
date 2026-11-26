@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PCM Exchange — Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0c10;--bg-grad:radial-gradient(ellipse 1200px 800px at 50% -10%, rgba(201,162,93,.06), transparent 60%);
+  --s1:#0e1116;--s2:#141821;--s3:#1b212c;
+  --border:#23293580;--border2:#343d4f;
+  --green:#1f9d5c;--green-bright:#34d399;--green-glow:rgba(52,211,153,.13);
+  --red:#e5534b;--red-glow:rgba(229,83,75,.13);
+  --gold:#c9a25d;--gold-bright:#e3c182;--gold-glow:rgba(201,162,93,.16);
+  --yellow:#e3c182;--blue:#6ca8e8;--purple:#b598e8;--orange:#e8a86c;
+  --text:#eef0f3;--text-dim:#8b93a3;--text-muted:#565d6c;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --display:'Fraunces','Georgia',serif;
+  --mono:'IBM Plex Mono','SF Mono','Fira Code',monospace;
+  --r:9px;--r2:14px;
+  --shadow-soft:0 12px 40px -24px rgba(0,0,0,.7);
+  --shadow-card:0 20px 60px -20px rgba(0,0,0,.6);
+  --modal-overlay:rgba(5,6,9,.78);
+}
+
+[data-theme="light"]{
+  --bg:#f6f4ef;--bg-grad:radial-gradient(ellipse 1200px 800px at 50% -10%, rgba(201,162,93,.10), transparent 60%);
+  --s1:#ffffff;--s2:#f1ede4;--s3:#e9e3d6;
+  --border:#dcd5c5cc;--border2:#cdc4ae;
+  --green:#1f9d5c;--green-bright:#1f9d5c;--green-glow:rgba(31,157,92,.12);
+  --red:#cf4034;--red-glow:rgba(207,64,52,.12);
+  --gold:#a9783c;--gold-bright:#a9783c;--gold-glow:rgba(169,120,60,.14);
+  --yellow:#a9783c;--blue:#3a6fb0;--purple:#7d5fc0;--orange:#c4773a;
+  --text:#272318;--text-dim:#7a7263;--text-muted:#a59c89;
+  --shadow-soft:0 10px 30px -20px rgba(80,70,50,.25);
+  --shadow-card:0 16px 44px -22px rgba(80,70,50,.22);
+  --modal-overlay:rgba(40,34,22,.45);
+}
+
+html,body,header,.tape,.stocks-table,.holdings-table,.modal,.stat-box,.lb-card,.admin-panel,.toast,
+.login-box,.port-hero,.news-card,.modal-chart-wrap,.mstat,.owners-section,.user-chip,.balance-pill,
+.nav-btn,.filter-btn,.ct-btn,.form-input,.form-select,.form-textarea,.trade-input,.settings-panel,
+.settings-row,.theme-toggle,.upload-zone{
+  transition:background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .25s ease;
+}
+
+html{font-size:14px}
+body{
+  background-color:var(--bg);
+  background-image:var(--bg-grad);
+  color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden;
+  font-feature-settings:"tnum" 1;
+  -webkit-font-smoothing:antialiased;
+  position:relative;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:overlay;
+}
+[data-theme="light"] body::before{opacity:.018}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::selection{background:var(--gold-glow);color:var(--gold-bright)}
+
+/* ══ LOGIN SCREEN ══ */
+#login-screen{
+  position:fixed;inset:0;background-color:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  z-index:999;flex-direction:column;gap:30px;padding:20px;
+  overflow:hidden;
+}
+#login-screen::before{
+  content:"";position:absolute;inset:-20%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 700px 500px at 22% 18%, var(--gold-glow), transparent 60%),
+    radial-gradient(ellipse 600px 500px at 80% 75%, var(--green-glow), transparent 60%),
+    radial-gradient(ellipse 900px 600px at 50% 100%, rgba(201,162,93,.06), transparent 65%);
+  animation:mesh-drift 22s ease-in-out infinite alternate;
+}
+@keyframes mesh-drift{
+  0%{transform:translate(0,0) scale(1)}
+  50%{transform:translate(-2%,2%) scale(1.05)}
+  100%{transform:translate(2%,-1%) scale(1)}
+}
+#login-screen > *{position:relative;z-index:1}
+.login-logo{font-family:var(--display);font-size:2.6rem;font-weight:600;letter-spacing:-0.01em;color:var(--text);
+  animation:login-in .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:.05s}
+.login-logo span{color:var(--gold-bright);font-style:italic}
+.login-sub{font-size:.85rem;color:var(--text-dim);text-align:center;max-width:320px;line-height:1.7;letter-spacing:.01em;
+  animation:login-in .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:.15s}
+@keyframes login-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.login-box{
+  background:linear-gradient(160deg, var(--s2) 0%, var(--s1) 100%);
+  border:1px solid var(--border2);border-radius:var(--r2);padding:36px;width:340px;
+  box-shadow:var(--shadow-card), inset 0 1px 0 rgba(255,255,255,.04);
+  animation:login-in .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:.25s;
+}
+.login-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);margin-bottom:6px}
+.login-hint{font-size:.7rem;color:var(--text-muted);margin-top:6px}
+.login-btn{
+  width:100%;margin-top:20px;padding:12px;
+  background:linear-gradient(135deg, var(--gold-bright), var(--gold));
+  border:none;border-radius:var(--r);color:#1a1305;font-size:.88rem;
+  font-weight:700;cursor:pointer;transition:filter .2s,transform .15s;
+  letter-spacing:.02em;
+}
+.login-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.login-btn:active{transform:translateY(0)}
+/* token gate states */
+.token-checking{text-align:center;padding:20px 0}
+.token-spinner{width:30px;height:30px;border:2.5px solid var(--border2);border-top-color:var(--gold-bright);border-radius:50%;animation:spin .85s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.token-error-icon{font-size:2.2rem;text-align:center;margin-bottom:10px;opacity:.9}
+.token-error-msg{font-size:.85rem;color:var(--red);text-align:center;margin-bottom:8px;font-weight:700;letter-spacing:.01em}
+.token-error-sub{font-size:.78rem;color:var(--text-dim);text-align:center;line-height:1.65}
+.token-error-sub strong{color:var(--text);font-weight:600}
+
+/* ══ HEADER ══ */
+header{
+  background:rgba(14,17,22,.82);backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid var(--border);
+  height:56px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:10px;font-size:1.02rem;font-weight:700;letter-spacing:-.01em;font-family:var(--display)}
+.logo-icon{
+  width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:.95rem;font-weight:800;color:#1a1305;font-family:var(--sans);
+  background:linear-gradient(135deg, var(--gold-bright), var(--gold));
+  box-shadow:0 4px 14px -4px rgba(201,162,93,.5);
+}
+.header-center{display:flex;align-items:center;gap:2px;background:var(--s1);border:1px solid var(--border);border-radius:11px;padding:3px}
+.nav-btn{background:none;border:none;color:var(--text-dim);padding:7px 15px;border-radius:8px;cursor:pointer;font-size:.81rem;font-weight:600;transition:all .15s;letter-spacing:.01em}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:#0a0c10;background:linear-gradient(135deg, var(--gold-bright), var(--gold));box-shadow:0 2px 10px -2px rgba(201,162,93,.4)}
+.nav-btn.admin-btn{color:var(--purple)}
+.nav-btn.admin-btn.active{color:#0a0c10;background:linear-gradient(135deg,#cdb6f5,var(--purple))}
+.header-right{display:flex;align-items:center;gap:12px}
+.user-chip{
+  display:flex;align-items:center;gap:9px;
+  background:var(--s2);border:1px solid var(--border);
+  padding:5px 13px 5px 6px;border-radius:22px;cursor:pointer;
+  transition:border-color .2s,background .2s;
+}
+.user-chip:hover{border-color:var(--gold);background:var(--s3)}
+.user-chip-avatar{width:25px;height:25px;border-radius:50%;background:var(--s3);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:.82rem}
+.user-chip-avatar img{width:100%;height:100%;object-fit:cover}
+.user-chip-name{font-size:.78rem;font-weight:600}
+.balance-pill{
+  background:var(--gold-glow);border:1px solid rgba(201,162,93,.3);padding:5px 12px;border-radius:14px;
+  font-family:var(--mono);font-size:.79rem;color:var(--gold-bright);font-weight:600;letter-spacing:.01em;
+  transition:transform .2s;
+}
+.balance-pulse-up{animation:pulse-up .7s ease-out}
+.balance-pulse-down{animation:pulse-down .7s ease-out}
+@keyframes pulse-up{0%{transform:scale(1);box-shadow:0 0 0 0 var(--green-glow)}30%{transform:scale(1.08);box-shadow:0 0 0 6px var(--green-glow)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+@keyframes pulse-down{0%{transform:scale(1);box-shadow:0 0 0 0 var(--red-glow)}30%{transform:scale(1.05);box-shadow:0 0 0 6px var(--red-glow)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green-bright);box-shadow:0 0 8px var(--green-bright);animation:blink 2.2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+.icon-btn{
+  width:34px;height:34px;border-radius:10px;background:var(--s2);border:1px solid var(--border);
+  color:var(--text-dim);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .18s;
+}
+.icon-btn:hover{color:var(--gold-bright);border-color:var(--gold);background:var(--gold-glow);transform:rotate(20deg)}
+
+/* ══ SETTINGS PANEL ══ */
+.settings-backdrop{
+  position:fixed;inset:0;background:var(--modal-overlay);backdrop-filter:blur(3px);
+  z-index:299;opacity:0;visibility:hidden;transition:opacity .25s ease;
+}
+.settings-backdrop.open{opacity:1;visibility:visible}
+.settings-panel{
+  position:fixed;top:0;right:0;height:100vh;width:360px;max-width:92vw;
+  background:linear-gradient(160deg, var(--s2), var(--s1));border-left:1px solid var(--border2);
+  z-index:300;padding:24px;overflow-y:auto;
+  transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);
+  box-shadow:var(--shadow-card);
+}
+.settings-panel.open{transform:translateX(0)}
+.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.settings-title{font-family:var(--display);font-size:1.2rem;font-weight:600;letter-spacing:.01em}
+.settings-section{margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.settings-section:last-of-type{border-bottom:none}
+.settings-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);font-weight:700;margin-bottom:14px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0}
+.settings-row-title{font-size:.86rem;font-weight:600;margin-bottom:2px}
+.settings-row-sub{font-size:.72rem;color:var(--text-dim);line-height:1.4}
+.settings-foot{font-size:.7rem;color:var(--text-muted);text-align:center;margin-top:8px;letter-spacing:.02em}
+
+/* Toggle switch (reused for theme/tape/refresh) */
+.theme-toggle{
+  position:relative;width:50px;height:28px;border-radius:16px;border:1px solid var(--border2);
+  background:var(--s1);cursor:pointer;flex-shrink:0;transition:background .25s,border-color .25s;
+}
+.theme-toggle-thumb{
+  position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;
+  background:linear-gradient(135deg, var(--gold-bright), var(--gold));
+  transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 2px 6px rgba(0,0,0,.3);
+}
+.theme-toggle-icon{
+  position:absolute;top:50%;left:6px;transform:translateY(-50%);font-size:.7rem;opacity:.6;
+  transition:opacity .2s;pointer-events:none;
+}
+.theme-toggle.on .theme-toggle-thumb{transform:translateX(22px)}
+.theme-toggle.on .theme-toggle-icon{left:auto;right:6px;opacity:.9}
+.theme-toggle.on{background:var(--gold-glow);border-color:var(--gold)}
+
+/* Segmented control */
+.segmented{display:flex;background:var(--s1);border:1px solid var(--border2);border-radius:9px;padding:3px;gap:2px}
+.seg-btn{
+  background:none;border:none;color:var(--text-dim);padding:6px 11px;border-radius:6px;cursor:pointer;
+  font-size:.74rem;font-weight:600;transition:all .15s;letter-spacing:.01em;
+}
+.seg-btn:hover{color:var(--text)}
+.seg-btn.active{background:linear-gradient(135deg, var(--gold-bright), var(--gold));color:#1a1305}
+
+/* ══ DENSITY: COMPACT ══ */
+body.density-compact .page{padding:16px}
+body.density-compact .stock-row,body.density-compact .h-row{padding:8px 18px}
+body.density-compact .table-head,body.density-compact .h-head{padding:8px 18px}
+body.density-compact .stats-grid{gap:8px;margin-bottom:14px}
+body.density-compact .stat-box{padding:11px 14px}
+body.density-compact .stat-box-val{font-size:1.2rem}
+body.density-compact .port-hero{padding:20px;gap:16px}
+body.density-compact .admin-panel{padding:18px}
+body.density-compact .lb-card{padding:16px}
+body.density-compact .form-group{margin-bottom:10px}
+body.density-compact .market-toolbar{margin-bottom:12px}
+body.density-compact .section-label{margin-bottom:9px}
+
+/* ══ LAYOUT: SIDE NAVIGATION ══ */
+body.nav-side{display:flex;flex-direction:column;min-height:100vh}
+body.nav-side header{padding:0 16px 0 22px}
+body.nav-side .header-center{display:none}
+body.nav-side .app-shell{display:flex;flex:1;min-height:0}
+body.nav-side .side-nav{
+  display:flex;flex-direction:column;gap:2px;width:200px;flex-shrink:0;
+  background:var(--s1);border-right:1px solid var(--border);padding:18px 12px;
+}
+body.nav-side .side-nav .nav-btn{width:100%;text-align:left;padding:9px 14px}
+body.nav-side .main-area{flex:1;min-width:0}
+.side-nav{display:none}
+
+/* ══ TICKER TAPE: HIDDEN ══ */
+body.tape-hidden .tape{display:none}
+
+/* ══ TICKER TAPE ══ */
+.tape{overflow:hidden;background:var(--s1);border-bottom:1px solid var(--border);height:32px;display:flex;align-items:center}
+.tape-inner{display:flex;animation:tape-scroll 46s linear infinite;white-space:nowrap}
+.tape-inner:hover{animation-play-state:paused}
+@keyframes tape-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.tape-item{display:inline-flex;align-items:center;gap:7px;padding:0 22px;height:32px;font-size:.74rem;font-family:var(--mono);border-right:1px solid var(--border)}
+.t-sym{color:var(--text);font-weight:700;letter-spacing:.01em}
+.t-price{color:var(--gold-bright)}
+.t-up{color:var(--green-bright)}.t-dn{color:var(--red)}.t-flat{color:var(--text-muted)}
+
+/* ══ LAYOUT ══ */
+.page{display:none;max-width:1480px;margin:0 auto;padding:24px}
+.page.active{display:block;animation:page-in .35s ease}
+@keyframes page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ MARKET PAGE ══ */
+.market-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.market-title{font-size:1.1rem;font-weight:700;color:var(--text);font-family:var(--display);letter-spacing:.01em}
+.filter-row{display:flex;gap:6px}
+.filter-btn{background:var(--s2);border:1px solid var(--border);color:var(--text-dim);padding:6px 14px;border-radius:8px;cursor:pointer;font-size:.76rem;font-weight:600;transition:all .15s;letter-spacing:.01em}
+.filter-btn:hover{color:var(--text);border-color:var(--border2)}
+.filter-btn.active{color:#0a0c10;background:linear-gradient(135deg, var(--gold-bright), var(--gold));border-color:transparent}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.stat-box{
+  background:linear-gradient(160deg, var(--s2), var(--s1));border:1px solid var(--border);border-radius:var(--r2);padding:16px 18px;
+  transition:border-color .2s,transform .2s;
+}
+.stat-box:hover{border-color:var(--border2);transform:translateY(-1px)}
+.stat-box-label{font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:6px;font-weight:600}
+.stat-box-val{font-size:1.45rem;font-weight:700;font-family:var(--display)}
+.stat-box-val.g{color:var(--green-bright)}.stat-box-val.r{color:var(--red)}.stat-box-val.y{color:var(--gold-bright)}.stat-box-val.b{color:var(--blue)}
+
+.stocks-table{background:var(--s1);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;box-shadow:var(--shadow-soft)}
+.table-head{display:grid;grid-template-columns:44px 2fr 1.2fr 1fr 1fr 1fr 2.5fr 86px;gap:0;padding:12px 18px;background:var(--s2);border-bottom:1px solid var(--border);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);font-weight:600}
+.stock-row{display:grid;grid-template-columns:44px 2fr 1.2fr 1fr 1fr 1fr 2.5fr 86px;gap:0;padding:13px 18px;border-bottom:1px solid var(--border);transition:background .15s;cursor:pointer;align-items:center;
+  animation:row-in .4s cubic-bezier(.2,.8,.2,1) backwards;
+}
+@keyframes row-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.stock-row:last-child{border-bottom:none}
+.stock-row:hover{background:var(--s2)}
+.sr-logo{width:32px;height:32px;border-radius:50%;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:1.05rem;overflow:hidden;border:1px solid var(--border2)}
+.sr-logo img{width:100%;height:100%;object-fit:cover}
+.sr-name-block .sr-ticker{font-weight:700;font-size:.9rem;letter-spacing:.01em}
+.sr-name-block .sr-name{font-size:.72rem;color:var(--text-dim);margin-top:2px}
+.sr-price{font-family:var(--mono);font-weight:600;font-size:.92rem;color:var(--gold-bright);border-radius:5px;padding:2px 6px;margin:-2px -6px;transition:background-color .3s ease, color .3s ease}
+.sr-price.flash-up{animation:flash-up-anim 1.4s ease-out}
+.sr-price.flash-down{animation:flash-down-anim 1.4s ease-out}
+@keyframes flash-up-anim{0%{background-color:var(--green-glow);color:var(--green-bright)}100%{background-color:transparent;color:var(--gold-bright)}}
+@keyframes flash-down-anim{0%{background-color:var(--red-glow);color:var(--red)}100%{background-color:transparent;color:var(--gold-bright)}}
+.sr-chg{font-family:var(--mono);font-size:.82rem;font-weight:600}
+.sr-chg.g{color:var(--green-bright)}.sr-chg.r{color:var(--red)}
+.sr-mktcap{font-family:var(--mono);font-size:.78rem;color:var(--text-dim)}
+.sr-avail{font-size:.72rem;color:var(--text-dim)}
+.sr-spark{height:38px;width:100%}
+.buy-btn-sm{
+  background:var(--s3);border:1px solid var(--border2);color:var(--text);font-weight:600;font-size:.72rem;padding:6px 13px;border-radius:7px;cursor:pointer;transition:all .15s;letter-spacing:.01em;
+}
+.buy-btn-sm:hover{background:linear-gradient(135deg, var(--gold-bright), var(--gold));color:#0a0c10;border-color:transparent}
+.sr-owners{font-size:.68rem;color:var(--purple);margin-top:3px}
+
+/* ══ PORTFOLIO PAGE ══ */
+.port-hero{
+  background:linear-gradient(135deg,var(--s2) 0%,var(--s1) 100%);
+  border:1px solid var(--border);border-radius:var(--r2);
+  padding:30px;margin-bottom:22px;position:relative;overflow:hidden;
+  display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:24px;align-items:center;
+}
+.port-hero::before{
+  content:"";position:absolute;top:-50%;right:-10%;width:340px;height:340px;
+  background:radial-gradient(circle, rgba(201,162,93,.08), transparent 70%);pointer-events:none;
+}
+.ph-label{font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:8px;font-weight:600}
+.ph-val{font-size:1.8rem;font-weight:600;font-family:var(--display);color:var(--gold-bright)}
+.ph-val.g{color:var(--green-bright)}.ph-val.r{color:var(--red)}
+.ph-sub{font-size:.74rem;color:var(--text-dim);margin-top:5px;font-family:var(--mono)}
+
+.port-chart-wrap{background:var(--s2);border:1px solid var(--border);border-radius:var(--r2);padding:22px;margin-bottom:22px;height:330px}
+.port-chart-wrap canvas{width:100%!important}
+
+.holdings-table{background:var(--s1);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;box-shadow:var(--shadow-soft)}
+.h-head{display:grid;grid-template-columns:44px 2fr 1fr 1fr 1fr 1fr 1fr;gap:0;padding:12px 18px;background:var(--s2);border-bottom:1px solid var(--border);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);font-weight:600}
+.h-row{display:grid;grid-template-columns:44px 2fr 1fr 1fr 1fr 1fr 1fr;gap:0;padding:14px 18px;border-bottom:1px solid var(--border);align-items:center;transition:background .15s;cursor:pointer}
+.h-row:hover{background:var(--s2)}
+.h-row:last-child{border-bottom:none}
+.h-pnl{font-family:var(--mono);font-weight:700}
+.h-pnl.g{color:var(--green-bright)}.h-pnl.r{color:var(--red)}
+
+/* ══ LEADERBOARD PAGE ══ */
+.lb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lb-card{background:linear-gradient(160deg, var(--s2), var(--s1));border:1px solid var(--border);border-radius:var(--r2);padding:22px}
+.lb-title{font-size:.85rem;font-weight:700;margin-bottom:16px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;font-family:var(--sans)}
+.lb-row{display:flex;align-items:center;gap:13px;padding:11px 0;border-bottom:1px solid var(--border)}
+.lb-row:last-child{border-bottom:none}
+.lb-rank{font-size:.85rem;font-weight:800;font-family:var(--mono);width:26px;color:var(--text-dim)}
+.lb-rank.gold{color:var(--gold-bright)}.lb-rank.silver{color:#c5cdd6}.lb-rank.bronze{color:var(--orange)}
+.lb-avatar{width:33px;height:33px;border-radius:50%;background:var(--s3);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;border:1px solid var(--border2)}
+.lb-avatar img{width:100%;height:100%;object-fit:cover}
+.lb-user{flex:1}.lb-uname{font-weight:700;font-size:.85rem}
+.lb-usub{font-size:.7rem;color:var(--text-dim);font-family:var(--mono);margin-top:1px}
+.lb-amount{font-family:var(--mono);font-weight:700;color:var(--gold-bright)}
+
+/* ══ NEWS PAGE ══ */
+.news-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.news-card{background:var(--s2);border:1px solid var(--border);border-left:3px solid;border-radius:var(--r);padding:15px 17px;transition:transform .15s,border-color .15s}
+.news-card:hover{transform:translateX(2px);border-color:var(--border2)}
+.news-card.bull{border-left-color:var(--green-bright)}.news-card.bear{border-left-color:var(--red)}.news-card.neutral{border-left-color:var(--blue)}
+.news-head{font-weight:600;font-size:.86rem;margin-bottom:5px;line-height:1.5}
+.news-time{font-size:.68rem;color:var(--text-muted);margin-top:7px;font-family:var(--mono)}
+
+/* ══ ADMIN PAGE ══ */
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.admin-panel{background:linear-gradient(160deg, var(--s2), var(--s1));border:1px solid var(--border2);border-radius:var(--r2);padding:26px}
+.admin-panel-title{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--purple);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.form-group{margin-bottom:14px}
+.form-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);margin-bottom:6px;display:block;font-weight:600}
+.form-input,.form-select,.form-textarea{
+  width:100%;background:var(--s1);border:1px solid var(--border2);
+  color:var(--text);padding:10px 13px;border-radius:var(--r);
+  font-size:.85rem;outline:none;transition:border-color .2s,box-shadow .2s;
+  font-family:inherit;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
+.form-input:disabled{opacity:.55;cursor:not-allowed;background:var(--s2)}
+.form-select option{background:var(--s2)}
+.form-textarea{resize:vertical;min-height:60px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-btn{
+  width:100%;padding:11px;border:none;border-radius:var(--r);
+  font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:4px;letter-spacing:.01em;
+}
+.form-btn.primary{background:linear-gradient(135deg, var(--gold-bright), var(--gold));color:#1a1305}.form-btn.primary:hover{filter:brightness(1.08)}
+.form-btn.danger{background:rgba(229,83,75,.12);color:var(--red);border:1px solid rgba(229,83,75,.3)}.form-btn.danger:hover{background:rgba(229,83,75,.2)}
+.form-btn.purple{background:rgba(181,152,232,.12);color:var(--purple);border:1px solid rgba(181,152,232,.3)}.form-btn.purple:hover{background:rgba(181,152,232,.2)}
+.admin-stock-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto}
+.admin-stock-item{display:flex;align-items:center;gap:11px;padding:11px;background:var(--s1);border:1px solid var(--border);border-radius:var(--r)}
+.admin-stock-actions{display:flex;gap:6px;margin-left:auto}
+.admin-mini-btn{background:none;border:1px solid var(--border);color:var(--text-dim);padding:4px 10px;border-radius:5px;font-size:.7rem;cursor:pointer;transition:all .15s;font-weight:600}
+.admin-mini-btn:hover{color:var(--text);border-color:var(--border2)}
+.admin-mini-btn.edit{color:var(--blue);border-color:rgba(108,168,232,.3)}
+.admin-mini-btn.del{color:var(--red);border-color:rgba(229,83,75,.3)}
+.upload-zone{
+  border:1.5px dashed var(--border2);border-radius:var(--r);padding:22px;text-align:center;
+  cursor:pointer;transition:border-color .2s,background .2s;color:var(--text-dim);font-size:.82rem;
+}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--gold);color:var(--gold-bright);background:var(--gold-glow)}
+.upload-preview{width:60px;height:60px;border-radius:50%;object-fit:cover;margin:0 auto 8px;display:block;border:2px solid var(--border2)}
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--s2);border:1px solid var(--border2);
+  border-radius:var(--r);padding:13px 19px;font-size:.82rem;
+  z-index:1000;transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.2,.8,.2,1);
+  box-shadow:var(--shadow-card);font-weight:500;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:rgba(52,211,153,.4);color:var(--green-bright)}
+.toast.error{border-color:rgba(229,83,75,.4);color:var(--red)}
+
+/* ══ MODAL (stock detail) ══ */
+.modal-overlay{display:none;position:fixed;inset:0;background:var(--modal-overlay);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex;animation:modal-fade .2s ease}
+@keyframes modal-fade{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--s1);border:1px solid var(--border2);border-radius:var(--r2);width:min(880px,95vw);max-height:90vh;overflow-y:auto;padding:30px;
+  box-shadow:var(--shadow-card);
+  animation:modal-pop .25s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes modal-pop{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px}
+.modal-coin-info{display:flex;align-items:center;gap:15px}
+.modal-coin-logo{width:54px;height:54px;border-radius:50%;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:1.7rem;overflow:hidden;border:2px solid var(--border2)}
+.modal-coin-logo img{width:100%;height:100%;object-fit:cover}
+.modal-ticker{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;font-family:var(--display)}
+.modal-name{font-size:.82rem;color:var(--text-dim);margin-top:3px}
+.modal-price-block{text-align:right}
+.modal-price{font-size:2.1rem;font-weight:600;font-family:var(--display);color:var(--gold-bright)}
+.modal-chg{font-size:.9rem;font-weight:600;font-family:var(--mono)}
+.close-x{background:var(--s2);border:1px solid var(--border);color:var(--text-dim);width:34px;height:34px;border-radius:var(--r);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.close-x:hover{background:var(--s3);color:var(--text);border-color:var(--border2)}
+.chart-type-row{display:flex;gap:6px;margin-bottom:14px}
+.ct-btn{background:var(--s2);border:1px solid var(--border);color:var(--text-dim);padding:5px 13px;border-radius:7px;cursor:pointer;font-size:.74rem;font-weight:600;transition:all .15s;letter-spacing:.01em}
+.ct-btn:hover{color:var(--text);border-color:var(--border2)}
+.ct-btn.active{background:linear-gradient(135deg, var(--gold-bright), var(--gold));color:#0a0c10;border-color:transparent}
+.modal-chart-wrap{height:270px;margin-bottom:22px;position:relative;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:10px}
+.modal-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.mstat{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px}
+.mstat-label{font-size:.64rem;text-transform:uppercase;letter-spacing:.09em;color:var(--text-dim);margin-bottom:4px;font-weight:600}
+.mstat-val{font-family:var(--mono);font-weight:700;font-size:.96rem}
+.owners-section{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:15px;margin-bottom:18px}
+.owners-title{font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:var(--text-dim);margin-bottom:11px;font-weight:600}
+.owner-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)}
+.owner-row:last-child{border:none}
+.owner-name{font-size:.82rem;font-weight:600}
+.owner-tag{font-size:.68rem;background:rgba(181,152,232,.1);color:var(--purple);border:1px solid rgba(181,152,232,.25);padding:2px 8px;border-radius:5px;font-weight:600}
+.owner-shares{font-family:var(--mono);font-size:.78rem;color:var(--gold-bright)}
+.modal-trade-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.trade-input{background:var(--s2);border:1px solid var(--border2);color:var(--text);padding:10px 15px;border-radius:var(--r);font-size:.85rem;outline:none;width:130px;font-family:var(--mono);transition:border-color .2s,box-shadow .2s}
+.trade-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
+.trade-buy{background:linear-gradient(135deg, var(--green-bright), var(--green));border:none;color:#06150d;font-weight:700;padding:10px 22px;border-radius:var(--r);cursor:pointer;font-size:.85rem;transition:filter .15s;letter-spacing:.01em}
+.trade-buy:hover{filter:brightness(1.1)}
+.trade-sell{background:rgba(229,83,75,.1);border:1px solid rgba(229,83,75,.35);color:var(--red);font-weight:700;padding:10px 22px;border-radius:var(--r);cursor:pointer;font-size:.85rem;transition:all .15s;letter-spacing:.01em}
+.trade-sell:hover{background:rgba(229,83,75,.2)}
+.trade-cost{font-size:.78rem;color:var(--text-dim);font-family:var(--mono)}
+
+/* ══ GIFT STOCK ══ */
+.gift-section{margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.gift-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.gift-select{
+  background:var(--s2);border:1px solid var(--border2);color:var(--text);
+  padding:9px 12px;border-radius:var(--r);font-size:.82rem;outline:none;
+  font-family:inherit;transition:border-color .2s,box-shadow .2s;flex:1;min-width:120px;
+}
+.gift-select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
+.gift-select option{background:var(--s2)}
+.gift-btn{
+  background:rgba(181,152,232,.12);border:1px solid rgba(181,152,232,.35);
+  color:var(--purple);font-weight:700;padding:10px 18px;border-radius:var(--r);
+  cursor:pointer;font-size:.85rem;transition:all .15s;letter-spacing:.01em;white-space:nowrap;
+}
+.gift-btn:hover{background:rgba(181,152,232,.22);border-color:var(--purple)}
+
+/* ══ TRADE MODE TOGGLE ══ */
+.trade-mode-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.trade-mode-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;color:var(--text-dim);font-weight:600}
+.trade-mode-seg{display:flex;background:var(--s2);border:1px solid var(--border2);border-radius:8px;padding:2px;gap:2px}
+.trade-mode-btn{
+  background:none;border:none;color:var(--text-dim);padding:5px 13px;border-radius:6px;
+  cursor:pointer;font-size:.74rem;font-weight:600;transition:all .15s;letter-spacing:.01em;
+}
+.trade-mode-btn:hover{color:var(--text)}
+.trade-mode-btn.active{background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#1a1305;box-shadow:0 1px 6px -2px rgba(201,162,93,.5)}
+
+/* max buttons */
+.trade-max-btn{
+  background:var(--s3);border:1px solid var(--border2);color:var(--text-dim);
+  padding:4px 10px;border-radius:6px;cursor:pointer;font-size:.71rem;font-weight:700;
+  transition:all .15s;letter-spacing:.01em;white-space:nowrap;
+}
+.trade-max-btn:hover{color:var(--gold-bright);border-color:var(--gold);background:var(--gold-glow)}
+.trade-max-btn.sell-max{color:var(--red)}
+.trade-max-btn.sell-max:hover{color:var(--red);border-color:rgba(229,83,75,.5);background:var(--red-glow)}
+
+/* input hint under trade row */
+.trade-input-hint{font-size:.7rem;color:var(--text-muted);font-family:var(--mono);margin-top:5px}
+
+/* ══ MISC ══ */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.page-title{font-size:1.25rem;font-weight:600;font-family:var(--display);letter-spacing:.01em}
+.section-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:13px;font-weight:600}
+.badge{display:inline-block;padding:2px 9px;border-radius:5px;font-size:.68rem;font-weight:700;font-family:var(--mono)}
+.badge.g{background:var(--green-glow);color:var(--green-bright);border:1px solid rgba(52,211,153,.3)}
+.badge.r{background:var(--red-glow);color:var(--red);border:1px solid rgba(229,83,75,.3)}
+.empty{text-align:center;padding:52px;color:var(--text-dim);font-size:.85rem}
+.divider{border:none;border-top:1px solid var(--border);margin:22px 0}
+@media(max-width:900px){
+  .table-head,.stock-row{grid-template-columns:34px 2fr 1fr 1fr 80px}
+  .col-hide{display:none}
+  .modal-stats-grid{grid-template-columns:repeat(2,1fr)}
+  .lb-grid,.admin-grid,.news-grid{grid-template-columns:1fr}
+  .port-hero{grid-template-columns:1fr 1fr}
+  .h-head,.h-row{grid-template-columns:34px 2fr 1fr 1fr 1fr}
+  .header-center{display:none}
+  body.nav-side .side-nav{width:84px;padding:14px 6px}
+  body.nav-side .side-nav .nav-btn{font-size:.62rem;padding:10px 2px;text-align:center;line-height:1.3}
+  .settings-panel{width:100%}
+}
+
+/* ══ BUSINESS EMPIRE PAGE ══ */
+.biz-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.biz-cat-section{margin-bottom:30px}
+.biz-cat-title{font-size:.95rem;font-weight:700;font-family:var(--display);letter-spacing:.01em;margin-bottom:13px;display:flex;align-items:center;gap:8px}
+.biz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.biz-card{
+  background:linear-gradient(160deg, var(--s2), var(--s1));border:1px solid var(--border);border-radius:var(--r2);
+  padding:18px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s,transform .2s;position:relative;
+}
+.biz-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.biz-card.owned{border-color:rgba(52,211,153,.35)}
+.biz-card-head{display:flex;align-items:center;gap:11px}
+.biz-card-emoji{width:42px;height:42px;border-radius:11px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:1.4rem;border:1px solid var(--border2);flex-shrink:0}
+.biz-card-name{font-weight:700;font-size:.92rem;letter-spacing:.01em}
+.biz-card-tier{font-size:.68rem;color:var(--text-dim);margin-top:1px}
+.biz-card-desc{font-size:.76rem;color:var(--text-dim);line-height:1.5;font-style:italic}
+.biz-card-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.biz-stat{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px}
+.biz-stat-label{font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);margin-bottom:3px;font-weight:600}
+.biz-stat-val{font-family:var(--mono);font-weight:700;font-size:.84rem}
+.biz-card-actions{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.biz-btn{
+  flex:1;background:var(--s3);border:1px solid var(--border2);color:var(--text);font-weight:700;font-size:.78rem;
+  padding:9px 12px;border-radius:var(--r);cursor:pointer;transition:all .15s;letter-spacing:.01em;text-align:center;
+  min-width:80px;
+}
+.biz-btn:hover{filter:brightness(1.1)}
+.biz-btn:disabled{opacity:.45;cursor:not-allowed}
+.biz-btn.primary{background:linear-gradient(135deg, var(--gold-bright), var(--gold));color:#1a1305;border-color:transparent}
+.biz-btn.green{background:rgba(52,211,153,.12);color:var(--green-bright);border-color:rgba(52,211,153,.3)}
+.biz-btn.green:hover{background:rgba(52,211,153,.22)}
+.biz-btn.purple{background:rgba(181,152,232,.12);color:var(--purple);border-color:rgba(181,152,232,.3)}
+.biz-btn.purple:hover{background:rgba(181,152,232,.22)}
+.biz-btn.danger{background:rgba(229,83,75,.1);color:var(--red);border-color:rgba(229,83,75,.3)}
+.biz-btn.danger:hover{background:rgba(229,83,75,.2)}
+.biz-progress-wrap{margin-top:2px}
+.biz-progress-label{display:flex;justify-content:space-between;font-size:.66rem;color:var(--text-dim);margin-bottom:5px;font-family:var(--mono)}
+.biz-progress-bar{height:6px;border-radius:3px;background:var(--s3);overflow:hidden;border:1px solid var(--border)}
+.biz-progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green-bright),var(--green));transition:width .4s ease}
+.biz-progress-fill.fuel{background:linear-gradient(90deg,var(--gold-bright),var(--gold))}
+.biz-progress-fill.ready{background:linear-gradient(90deg,var(--green-bright),var(--green));animation:pulse-up 1.6s ease-in-out infinite}
+.biz-badge{position:absolute;top:14px;right:14px;font-size:.64rem;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.04em;text-transform:uppercase}
+.biz-badge.owned{background:var(--green-glow);color:var(--green-bright);border:1px solid rgba(52,211,153,.3)}
+.biz-badge.out{background:var(--red-glow);color:var(--red);border:1px solid rgba(229,83,75,.3)}
+.biz-badge.ready{background:var(--gold-glow);color:var(--gold-bright);border:1px solid rgba(201,162,93,.35)}
+.biz-collect-all{
+  background:linear-gradient(135deg, var(--green-bright), var(--green));border:none;color:#06150d;font-weight:700;
+  padding:12px 24px;border-radius:var(--r);cursor:pointer;font-size:.88rem;transition:filter .15s;letter-spacing:.01em;
+}
+.biz-collect-all:hover{filter:brightness(1.1)}
+.biz-collect-all:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.biz-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.biz-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.biz-empty-owned{text-align:center;padding:40px;color:var(--text-dim);font-size:.85rem;background:var(--s1);border:1px solid var(--border);border-radius:var(--r2)}
+
+/* ══ HUB PAGE ══ */
+.hub-hero{text-align:center;padding:48px 24px 36px}
+.hub-hero-title{font-family:var(--display);font-size:2.2rem;font-weight:600;letter-spacing:-.01em;margin-bottom:10px}
+.hub-hero-title span{color:var(--gold-bright);font-style:italic}
+.hub-hero-sub{font-size:.9rem;color:var(--text-dim);max-width:480px;margin:0 auto;line-height:1.7}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;max-width:1100px;margin:0 auto 40px;padding:0 24px}
+.hub-card{
+  background:linear-gradient(160deg, var(--s2) 0%, var(--s1) 100%);border:1px solid var(--border);border-radius:var(--r2);
+  padding:26px;display:flex;flex-direction:column;gap:12px;cursor:pointer;transition:all .2s;text-decoration:none;color:var(--text);
+  position:relative;overflow:hidden;
+}
+.hub-card:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:var(--shadow-card)}
+.hub-card-icon{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;
+  background:linear-gradient(135deg, var(--gold-bright), var(--gold));box-shadow:0 4px 14px -4px rgba(201,162,93,.5)}
+.hub-card.disabled .hub-card-icon{background:var(--s3);box-shadow:none}
+.hub-card-title{font-family:var(--display);font-size:1.15rem;font-weight:600;letter-spacing:.01em}
+.hub-card-desc{font-size:.8rem;color:var(--text-dim);line-height:1.6}
+.hub-card-tag{position:absolute;top:16px;right:16px;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  padding:3px 9px;border-radius:6px;background:var(--gold-glow);color:var(--gold-bright);border:1px solid rgba(201,162,93,.3)}
+.hub-card.disabled{opacity:.55;cursor:not-allowed}
+.hub-card.disabled .hub-card-tag{background:var(--s3);color:var(--text-dim);border-color:var(--border2)}
+.hub-card.disabled:hover{transform:none;border-color:var(--border);box-shadow:none}
+.hub-stats-strip{display:flex;justify-content:center;gap:34px;flex-wrap:wrap;margin:0 auto 40px;max-width:900px;padding:0 24px}
+.hub-stat{text-align:center}
+.hub-stat-val{font-family:var(--display);font-size:1.5rem;font-weight:600;color:var(--gold-bright)}
+.hub-stat-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-top:4px;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN SCREEN ══ -->
+<div id="login-screen">
+  <div class="login-logo">PCM <span>Exchange</span></div>
+  <div class="login-sub">Bloomberg-grade terminal for your server's meme economy</div>
+  <div class="login-box" id="login-box-content">
+    <div class="token-checking">
+      <div class="token-spinner"></div>
+      <div style="color:var(--text-dim);font-size:.82rem">Verifying your access link…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="logo" style="cursor:pointer" onclick="window.location.href='/hub'"><div class="logo-icon">P</div> PCM Exchange</div>
+  <div class="header-center">
+    <button class="nav-btn" onclick="window.location.href='/market'">📊 Market</button>
+    <button class="nav-btn" onclick="window.location.href='/business'">💼 Business</button>
+    <button class="nav-btn" onclick="window.location.href='/trade'">🤝 Trade</button>
+  </div>
+  <div class="header-right">
+    <div class="live-dot"></div>
+    <div class="balance-pill" id="header-balance">0 💎</div>
+    <button class="icon-btn" id="settings-btn" onclick="toggleSettings()" title="Settings" aria-label="Settings">⚙</button>
+    <div class="user-chip" onclick="logoutUser()">
+      <div class="user-chip-avatar" id="header-avatar">👤</div>
+      <span class="user-chip-name" id="header-name">—</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══ SETTINGS PANEL ══ -->
+<div class="settings-backdrop" id="settings-backdrop" onclick="closeSettings()"></div>
+<div class="settings-panel" id="settings-panel">
+  <div class="settings-head">
+    <div class="settings-title">⚙ Settings</div>
+    <button class="close-x" onclick="closeSettings()">✕</button>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-label">Appearance</div>
+    <div class="settings-row">
+      <div>
+        <div class="settings-row-title">Theme</div>
+        <div class="settings-row-sub">Switch between dark and light mode</div>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+        <span class="theme-toggle-icon">🌙</span>
+        <span class="theme-toggle-thumb"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="settings-foot">PCM Exchange · preferences saved on this device</div>
+</div>
+
+<!-- ══ HUB BODY ══ -->
+<div class="page active" style="max-width:1200px">
+  <div class="hub-hero">
+    <div class="hub-hero-title">Welcome to <span>PCM Exchange</span></div>
+    <div class="hub-hero-sub">Your server's meme economy hub — trade stocks, run your business empire, and climb the leaderboards. Pick where you want to go.</div>
+  </div>
+
+  <div class="hub-stats-strip" id="hub-stats"></div>
+
+  <div class="hub-grid">
+    <a class="hub-card" href="/market">
+      <div class="hub-card-tag">Live</div>
+      <div class="hub-card-icon">📊</div>
+      <div class="hub-card-title">Market Exchange</div>
+      <div class="hub-card-desc">Trade community stocks, track your portfolio P&amp;L, watch the leaderboards, and follow market news in real time.</div>
+    </a>
+
+    <a class="hub-card" href="/business">
+      <div class="hub-card-tag">Live</div>
+      <div class="hub-card-icon">💼</div>
+      <div class="hub-card-title">Business Empire</div>
+      <div class="hub-card-desc">Open and upgrade businesses across 9 industries — retail, real estate, finance, tech, energy and more. Collect hourly income and grow your empire.</div>
+    </a>
+
+    <a class="hub-card" href="/empire">
+      <div class="hub-card-tag">Live</div>
+      <div class="hub-card-icon">👑</div>
+      <div class="hub-card-title">Empire</div>
+      <div class="hub-card-desc">Your full net-worth overview, empire rank, and daily bonus. Track every asset class in one place.</div>
+    </a>
+
+    <a class="hub-card" href="/garage">
+      <div class="hub-card-tag">Live</div>
+      <div class="hub-card-icon">🚗</div>
+      <div class="hub-card-title">Garage</div>
+      <div class="hub-card-desc">Collect cars, bikes, yachts and private jets. Every vehicle grants a passive perk that boosts income across your empire.</div>
+    </a>
+
+    <a class="hub-card" href="/football">
+      <div class="hub-card-tag">New</div>
+      <div class="hub-card-icon">⚽</div>
+      <div class="hub-card-title">Football Club</div>
+      <div class="hub-card-desc">Run a club in a closed World Cup tournament with your friends and AI bot teams. Snake-draft players, sim the group stage and knockouts, and chase the Golden Boot.</div>
+    </a>
+    <a class="hub-card" href="/craft">
+      <div class="hub-card-tag">New</div>
+      <div class="hub-card-icon">⚗️</div>
+      <div class="hub-card-title">PCM Inf CRAFT</div>
+      <div class="hub-card-desc">Combine elements to discover new ones — powered by AI. Start with Water, Fire, Wind, and Earth and see how far your discoveries go.</div>
+    </a>
+
+    <a class="hub-card" href="/space_game">
+      <div class="hub-card-tag">New</div>
+      <div class="hub-card-icon">🚀</div>
+      <div class="hub-card-title">Space Shooter</div>
+      <div class="hub-card-desc">Action-packed arcade space shooter! Pilot your ship, blast through enemy waves, dodge asteroids, beat high scores. Credits and upgrades sync to your account.</div>
+    </a>
+
+    <a class="hub-card" href="/trade">
+      <div class="hub-card-tag" style="background:linear-gradient(135deg,#34d399,#10b981);color:#062419;">New · P2P</div>
+      <div class="hub-card-icon" style="background:linear-gradient(135deg,#34d399,#10b981);box-shadow:0 4px 14px -4px rgba(52,211,153,.5);">🤝</div>
+      <div class="hub-card-title">Universal Trade Floor</div>
+      <div class="hub-card-desc">Trade literally anything with other players! P2P exchange for gems, meme stocks, garage vehicles, limited cars, and businesses with 2-stage anti-scam lock.</div>
+    </a>
+
+    <a class="hub-card" href="/season" style="border-color:var(--border-bright);">
+      <div class="hub-card-tag" style="background:rgba(227,193,130,0.2);color:var(--accent);">Active Season</div>
+      <div class="hub-card-icon" style="background:linear-gradient(135deg,#e3c182,#c9a25d);color:#1a1305;">🏆</div>
+      <div class="hub-card-title">Season Pass</div>
+      <div class="hub-card-desc">Earn Season XP from trading stocks, working jobs, and running businesses. Unlock permanent badges, titles, multipliers, and the Level 10 Grand Prize Cyber-Phantom Hypercar!</div>
+    </a>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  SHARED SESSION / AUTH MODULE
+//  Used by hub.html, business.html (and market_ui.html).
+//  Tokens from /auth/verify are one-time-use, so after the
+//  first successful login we cache {user_id, username} in
+//  localStorage and silently restore it via /auth/session on
+//  later page loads / navigations between pages.
+// ════════════════════════════════════════════════════════
+const SUPERUSER_ID   = "823861966664892417";
+const PCM_SESSION_KEY = "pcm_session_v1";
+
+function checkAdminNav(uid) {
+  if (uid === SUPERUSER_ID) {
+    const container = document.querySelector(".hub-grid");
+    if (container && !document.getElementById("admin-card")) {
+      const card = document.createElement("a");
+      card.id = "admin-card";
+      card.className = "hub-card";
+      card.href = "/admin";
+      card.style.border = "1px solid rgba(227,193,130,0.4)";
+      card.innerHTML = `
+        <div class="hub-card-tag" style="background:rgba(168,85,247,0.2);color:#d8b4fe;border-color:rgba(168,85,247,0.4)">Admin Only</div>
+        <div class="hub-card-icon">🛡️</div>
+        <div class="hub-card-title">PCM Admin Hub</div>
+        <div class="hub-card-desc">System Control Panel, Bot Config Manager, User Balance Controller, and Dev Agent AI Console.</div>
+      `;
+      container.insertBefore(card, container.firstChild);
+    }
+  }
+}
+
+function saveSession(uid, username) {
+  try { localStorage.setItem(PCM_SESSION_KEY, JSON.stringify({user_id: uid, username})); } catch {}
+  checkAdminNav(uid);
+}
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(PCM_SESSION_KEY);
+    const s = raw ? JSON.parse(raw) : null;
+    if (s && s.user_id) checkAdminNav(s.user_id);
+    return s;
+  } catch { return null; }
+}
+function clearSession() {
+  try { localStorage.removeItem(PCM_SESSION_KEY); } catch {}
+}
+
+// ════════════════════════════════════════════════════════
+//  LOGIN — TOKEN-GATED with localStorage fallback
+// ════════════════════════════════════════════════════════
+async function initLogin() {
+  const box = document.getElementById("login-box-content");
+
+  // 1) Fresh token from a Discord /market or /marketpanel link
+  const params = new URLSearchParams(window.location.search);
+  const token  = params.get("token");
+
+  if (token) {
+    try {
+      const res  = await fetch("/auth/verify", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({token}),
+      });
+      const data = await res.json();
+
+      if (res.ok && data.ok) {
+        window.history.replaceState({}, "", window.location.pathname);
+        saveSession(data.user_id, data.username);
+        const econ = await API.economy();
+        economyData = econ;
+        const userData = econ[data.user_id] || {balance: 0};
+        loginAs(data.user_id, {
+          ...userData,
+          username: data.username || userData.username || "User " + data.user_id.slice(-4),
+        });
+        return;
+      }
+      // fall through to localStorage / error below
+    } catch {}
+  }
+
+  // 2) No fresh token (or it failed) — try a saved session
+  const saved = loadSession();
+  if (saved && saved.user_id) {
+    try {
+      const res  = await fetch("/auth/session", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({user_id: saved.user_id}),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        const econ = await API.economy();
+        economyData = econ;
+        loginAs(data.user_id, {balance: data.balance, username: data.username});
+        return;
+      }
+    } catch {
+      // Network error: still allow access using the cached session optimistically
+      loginAs(saved.user_id, {balance: 0, username: saved.username});
+      return;
+    }
+    // Session invalid server-side — clear it and fall through
+    clearSession();
+  }
+
+  // 3) Nothing valid — show the "go get your link" screen
+  if (!token) {
+    box.innerHTML = `
+      <div class="token-error-icon">🔒</div>
+      <div class="token-error-msg">Access Restricted</div>
+      <div class="token-error-sub">
+        This dashboard requires a personal access link.<br><br>
+        Run <strong>/market</strong> or <strong>/marketpanel</strong> in Discord to get yours.<br>
+        Your link is private — never share it.
+      </div>`;
+  } else {
+    box.innerHTML = `
+      <div class="token-error-icon">⏳</div>
+      <div class="token-error-msg">Link Expired or Invalid</div>
+      <div class="token-error-sub">
+        This link has already been used or is invalid.<br><br>
+        Run <strong>/market</strong> or <strong>/marketpanel</strong> in Discord to get a fresh link.<br>
+        Links are <strong>single-use</strong> — once clicked, just bookmark the page or stay logged in.
+      </div>`;
+  }
+}
+
+function loginAs(uid, data) {
+  currentUser = {
+    id: uid,
+    name: data.username || "User " + uid.slice(-4),
+    isAdmin: uid === SUPERUSER_ID,
+  };
+  saveSession(uid, currentUser.name);
+  document.getElementById("login-screen").style.display = "none";
+  const nameEl = document.getElementById("header-name");
+  const balEl  = document.getElementById("header-balance");
+  if (nameEl) nameEl.textContent = currentUser.name;
+  if (balEl)  balEl.textContent  = (data.balance||0).toLocaleString() + " 💎";
+  const adminBtn1 = document.getElementById("admin-nav-btn");
+  const adminBtn2 = document.getElementById("admin-nav-btn-side");
+  if (currentUser.isAdmin) {
+    if (adminBtn1) adminBtn1.style.display = "";
+    if (adminBtn2) adminBtn2.style.display = "";
+  }
+  if (typeof startApp === "function") startApp();
+}
+
+function logoutUser() {
+  currentUser = null;
+  clearSession();
+  const box = document.getElementById("login-box-content");
+  box.innerHTML = `
+    <div class="token-error-icon">👋</div>
+    <div class="token-error-msg" style="color:var(--text)">Logged Out</div>
+    <div class="token-error-sub">
+      Run <strong>/market</strong> or <strong>/marketpanel</strong> in Discord to get a new personal link.
+    </div>`;
+  document.getElementById("login-screen").style.display = "flex";
+}
+
+// ════════════════════════════════════════════════════════
+//  SETTINGS — theme, density, layout, ticker, auto refresh
+//  (shared key so preferences carry across hub/market/business)
+// ════════════════════════════════════════════════════════
+const SETTINGS_KEY = "pcm_settings_v1";
+const defaultSettings = {
+  theme: "dark",
+  density: "comfortable",
+  navPosition: "top",
+  tapeVisible: true,
+  autoRefresh: true,
+};
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    return raw ? { ...defaultSettings, ...JSON.parse(raw) } : { ...defaultSettings };
+  } catch { return { ...defaultSettings }; }
+}
+function saveSettings(s) {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch {}
+}
+let settings = loadSettings();
+
+function applySettings() {
+  document.documentElement.setAttribute("data-theme", settings.theme);
+  const themeToggle = document.getElementById("theme-toggle");
+  if (themeToggle) {
+    themeToggle.classList.toggle("on", settings.theme === "light");
+    const icon = themeToggle.querySelector(".theme-toggle-icon");
+    if (icon) icon.textContent = settings.theme === "light" ? "☀️" : "🌙";
+  }
+  document.body.classList.toggle("density-compact", settings.density === "compact");
+  document.querySelectorAll("#density-toggle .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.val === settings.density));
+  document.body.classList.toggle("nav-side", settings.navPosition === "side");
+  document.querySelectorAll("#nav-toggle .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.val === settings.navPosition));
+  document.body.classList.toggle("tape-hidden", !settings.tapeVisible);
+  const tapeToggle = document.getElementById("tape-toggle");
+  if (tapeToggle) tapeToggle.classList.toggle("on", settings.tapeVisible);
+  const refreshToggle = document.getElementById("refresh-toggle");
+  if (refreshToggle) refreshToggle.classList.toggle("on", settings.autoRefresh);
+  autoRefreshEnabled = settings.autoRefresh;
+  if (typeof setupAutoRefresh === "function") setupAutoRefresh();
+}
+
+function toggleSettings() {
+  document.getElementById("settings-panel").classList.toggle("open");
+  document.getElementById("settings-backdrop").classList.toggle("open");
+}
+function closeSettings() {
+  document.getElementById("settings-panel").classList.remove("open");
+  document.getElementById("settings-backdrop").classList.remove("open");
+}
+function toggleTheme() { settings.theme = settings.theme === "light" ? "dark" : "light"; saveSettings(settings); applySettings(); }
+function setDensity(val, btn) { settings.density = val; saveSettings(settings); applySettings(); }
+function setNavPosition(val, btn) { settings.navPosition = val; saveSettings(settings); applySettings(); }
+function toggleTape() { settings.tapeVisible = !settings.tapeVisible; saveSettings(settings); applySettings(); }
+function toggleAutoRefresh() { settings.autoRefresh = !settings.autoRefresh; saveSettings(settings); applySettings(); }
+
+let autoRefreshTimer = null;
+let autoRefreshEnabled = true;
+
+// ════════════════════════════════════════════════════════
+//  CONFIG
+// ════════════════════════════════════════════════════════
+const API = {
+  economy:    () => fetch("/economy.json?t="+Date.now()).then(r=>r.json()).catch(()=>({})),
+  business:   (uid) => fetch("/businesses.json?user_id="+uid+"&t="+Date.now()).then(r=>r.json()).catch(()=>null),
+};
+
+let currentUser = null;
+let economyData = {};
+
+const fmtN = v => Math.round(v).toLocaleString();
+
+async function startApp() {
+  await loadAll();
+  render();
+}
+
+async function loadAll() {
+  const econ = await API.economy();
+  economyData = econ || {};
+  const bal = (economyData[currentUser.id] && economyData[currentUser.id].balance) || 0;
+  document.getElementById("header-balance").textContent = bal.toLocaleString() + " 💎";
+}
+
+function setupAutoRefresh() {} // not needed on hub
+
+function render() {
+  const e   = economyData[currentUser.id] || {};
+  const bal = e.balance || 0;
+
+  const cards = [
+    {label:"Your Balance", val: fmtN(bal)+" 💎"},
+    {label:"Logged In As", val: currentUser.name},
+  ];
+
+  document.getElementById("hub-stats").innerHTML = cards.map(c => `
+    <div class="hub-stat">
+      <div class="hub-stat-val">${c.val}</div>
+      <div class="hub-stat-label">${c.label}</div>
+    </div>`).join("");
+
+  // Fetch business summary asynchronously and append once loaded
+  API.business(currentUser.id).then(biz => {
+    if (!biz || !biz.ok) return;
+    const owned = biz.owned || [];
+    const totalIncome = owned.reduce((s,o)=>s+o.rate_per_hour,0);
+    document.getElementById("hub-stats").innerHTML += `
+      <div class="hub-stat">
+        <div class="hub-stat-val">${owned.length}</div>
+        <div class="hub-stat-label">Businesses Owned</div>
+      </div>
+      <div class="hub-stat">
+        <div class="hub-stat-val">+${fmtN(totalIncome)} 💎/hr</div>
+        <div class="hub-stat-label">Empire Income</div>
+      </div>`;
+  });
+}
+
+function toast(msg, type="success") {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.className = "toast "+type+" show";
+  setTimeout(()=>el.classList.remove("show"), 3200);
+}
+
+// ════════════════════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════════════════════
+applySettings();
+initLogin();
+
+</script>
+</body>
+</html>

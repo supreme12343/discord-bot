@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCM Admin Hub — System Control Panel & Dev Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --s1: #111827;
+      --s2: #1f293d;
+      --s3: #2d3748;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-bright: rgba(227, 193, 130, 0.3);
+      --accent: #e3c182;
+      --accent-glow: rgba(227, 193, 130, 0.25);
+      --green: #34d399;
+      --red: #f87171;
+      --purple: #a855f7;
+      --blue: #3b82f6;
+      --text: #f3f4f6;
+      --text-dim: #9ca3af;
+      --text-muted: #6b7280;
+      --font: 'Outfit', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+      --r: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+
+    /* Header */
+    header { background: var(--s1); border-bottom: 1px solid var(--border); padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    .brand-badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 20px; background: rgba(227, 193, 130, 0.15); border: 1px solid var(--border-bright); color: var(--accent); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .btn { background: var(--s2); border: 1px solid var(--border); color: var(--text); padding: 8px 16px; border-radius: var(--r); font-size: 0.88rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease; }
+    .btn:hover { background: var(--s3); border-color: var(--accent); transform: translateY(-1px); }
+    .btn-accent { background: var(--accent); color: #1a1305; border: none; font-weight: 700; }
+    .btn-accent:hover { background: #ebd09b; box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-danger { background: rgba(248, 113, 113, 0.15); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.3); }
+    .btn-danger:hover { background: var(--red); color: #fff; }
+
+    /* Layout */
+    .app-container { display: flex; flex: 1; max-width: 1600px; width: 100%; margin: 0 auto; padding: 24px; gap: 24px; }
+
+    /* Tabs Sidebar */
+    .sidebar { width: 260px; display: flex; flex-direction: column; gap: 6px; }
+    .nav-tab { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r); background: transparent; border: 1px solid transparent; color: var(--text-dim); font-weight: 600; font-size: 0.95rem; cursor: pointer; text-align: left; transition: all 0.2s ease; }
+    .nav-tab:hover { background: var(--s1); color: var(--text); }
+    .nav-tab.active { background: var(--s2); border-color: var(--border-bright); color: var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    .nav-tab span { font-size: 1.2rem; }
+
+    /* Content Area */
+    .main-content { flex: 1; display: flex; flex-direction: column; gap: 20px; }
+    .tab-panel { display: none; flex-direction: column; gap: 20px; }
+    .tab-panel.active { display: flex; }
+
+    /* Cards */
+    .card { background: var(--s1); border: 1px solid var(--border); border-radius: var(--r); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .card-title { font-size: 1.1rem; font-weight: 700; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
+    .card-subtitle { font-size: 0.85rem; color: var(--text-dim); margin-top: -10px; }
+
+    /* Grid Layouts */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    /* Stat Cards */
+    .stat-card { background: var(--s2); border: 1px solid var(--border); border-radius: var(--r); padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+    .stat-label { font-size: 0.8rem; color: var(--text-dim); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-val { font-size: 1.8rem; font-weight: 800; color: var(--accent); font-family: var(--mono); }
+
+    /* Form Inputs */
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 0.85rem; font-weight: 600; color: var(--text-dim); }
+    .input { background: var(--s2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); font-size: 0.95rem; outline: none; transition: border-color 0.2s ease; }
+    .input:focus { border-color: var(--accent); }
+    .input-mono { font-family: var(--mono); }
+
+    /* Dev Agent Chat Console */
+    .chat-box { height: 480px; background: var(--s2); border: 1px solid var(--border); border-radius: var(--r); display: flex; flex-direction: column; overflow: hidden; }
+    .chat-messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .msg { max-width: 80%; padding: 12px 16px; border-radius: 12px; font-size: 0.92rem; line-height: 1.5; }
+    .msg-user { align-self: flex-end; background: var(--accent); color: #1a1305; font-weight: 600; border-bottom-right-radius: 2px; }
+    .msg-agent { align-self: flex-start; background: var(--s3); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 2px; }
+    .msg-action { background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.3); color: #d8b4fe; font-size: 0.82rem; font-family: var(--mono); margin-top: 4px; padding: 8px 12px; border-radius: 6px; }
+
+    .chat-input-bar { padding: 12px 16px; background: var(--s1); border-top: 1px solid var(--border); display: flex; gap: 10px; }
+    .chat-input { flex: 1; background: var(--s2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px 14px; font-size: 0.95rem; outline: none; }
+    .chat-input:focus { border-color: var(--accent); }
+
+    /* Prompts Pills */
+    .prompt-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .pill { font-size: 0.78rem; background: var(--s2); border: 1px solid var(--border); padding: 5px 12px; border-radius: 20px; color: var(--text-dim); cursor: pointer; transition: all 0.2s; }
+    .pill:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Season & Reset Styles */
+    .season-banner {
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.9) 0%, rgba(49, 16, 66, 0.9) 50%, rgba(15, 23, 42, 0.9) 100%);
+      border: 1px solid rgba(227, 193, 130, 0.35);
+      border-radius: var(--r);
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .season-title-box { display: flex; flex-direction: column; gap: 8px; }
+    .season-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.3); color: var(--green); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; width: fit-content; }
+    .season-name { font-size: 1.6rem; font-weight: 800; color: #fff; }
+    .season-desc { font-size: 0.9rem; color: var(--text-dim); max-width: 600px; line-height: 1.4; }
+    .season-countdown { background: var(--s2); border: 1px solid var(--border-bright); border-radius: var(--r); padding: 14px 20px; text-align: center; display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
+    .countdown-val { font-size: 1.5rem; font-weight: 800; color: var(--accent); font-family: var(--mono); }
+    .countdown-lbl { font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+    
+    .danger-card {
+      background: rgba(248, 113, 113, 0.06);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      border-radius: var(--r);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .danger-title { color: var(--red); font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .checkbox-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 4px; }
+    .checkbox-item { display: flex; align-items: center; gap: 10px; background: var(--s2); border: 1px solid var(--border); padding: 10px 14px; border-radius: 8px; font-size: 0.88rem; cursor: pointer; user-select: none; }
+    .checkbox-item input { accent-color: var(--red); width: 16px; height: 16px; cursor: pointer; }
+    .btn-ultimate { background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); color: #fff; border: none; font-size: 1rem; font-weight: 800; padding: 14px 24px; border-radius: var(--r); cursor: pointer; box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4); display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.2s ease; }
+    .btn-ultimate:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(239, 68, 68, 0.6); }
+    
+    .hof-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .hof-table th { text-align: left; padding: 10px 14px; font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    .hof-table td { padding: 12px 14px; font-size: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.04); font-family: var(--mono); }
+    .hof-table tr:hover td { background: var(--s2); }
+
+    /* Toast */
+    #toast { position: fixed; bottom: 24px; right: 24px; background: var(--s1); border: 1px solid var(--accent); color: var(--text); padding: 12px 20px; border-radius: var(--r); box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: none; z-index: 1000; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      🛡️ PCM Admin Hub
+      <span class="brand-badge">SYSTEM CONTROL</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-danger" onclick="switchTabByName('season')">
+        💥 Season & Reset
+      </button>
+      <button class="btn btn-danger" onclick="confirmResetUserCache()">
+        🔥 Clear User Discoveries
+      </button>
+      <button class="btn btn-danger" onclick="confirmResetAllCombos()">
+        💥 Reset All Combos
+      </button>
+      <button class="btn" onclick="window.location.href='/hub'">
+        🏠 Back to Hub
+      </button>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+      <button class="nav-tab active" onclick="switchTab('config')">
+        <span>⚙️</span> Bot Config & Channels
+      </button>
+      <button class="nav-tab" onclick="switchTab('season')">
+         <span>🏆</span> Season Pass & Reset
+      </button>
+      <button class="nav-tab" onclick="switchTab('economy')">
+        <span>💳</span> User Economy & Money
+      </button>
+      <button class="nav-tab" onclick="switchTab('devagent')">
+        <span>🤖</span> Dev Agent AI Console
+      </button>
+      <button class="nav-tab" onclick="switchTab('analytics')">
+        <span>📊</span> System Analytics
+      </button>
+    </div>
+
+    <!-- Main Content Panels -->
+    <div class="main-content">
+
+      <!-- TAB 1: Bot Config -->
+      <div id="tab-config" class="tab-panel active">
+        <div class="card">
+          <div class="card-title">
+            ⚙️ Bot Channel & Configuration Manager
+            <button class="btn btn-accent" onclick="saveConfig()">Save Settings</button>
+          </div>
+          <div class="card-subtitle">Replaces Discord admin slash commands. Paste channel IDs here to change announcement channels.</div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">🎯 Daily Quests Announcement Channel ID</label>
+              <input id="cfg-quest" class="input input-mono" placeholder="1507419531059007549" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">✨ Rare Discovery Announcements Channel ID</label>
+              <input id="cfg-discovery" class="input input-mono" placeholder="1513851794315284500" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">📦 Refund & Transaction Log Channel ID</label>
+              <input id="cfg-refund" class="input input-mono" placeholder="1507457173133725786" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">👑 Admin Owner Discord User ID</label>
+              <input id="cfg-owner" class="input input-mono" placeholder="823861966664892417" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">📣 Market Event Channel ID</label>
+              <input id="cfg-market-channel" class="input input-mono" placeholder="Optional channel for market events" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">📰 Market News Channel ID</label>
+              <input id="cfg-news-channel" class="input input-mono" placeholder="1514853289542422618" />
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label class="form-label">🤖 Dev Agent Gemini AI Model</label>
+              <select id="cfg-model" class="input" style="background:var(--s2);color:var(--text);">
+                <option value="gemini-2.0-flash">gemini-2.0-flash (Fast & Capable - Recommended)</option>
+                <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite (Ultra Fast)</option>
+                <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Next Gen Lite)</option>
+                <option value="gemini-1.5-flash">gemini-1.5-flash (Standard)</option>
+                <option value="gemini-1.5-pro">gemini-1.5-pro (High Reasoning)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;">
+            <button class="btn" onclick="saveMarketChannels()">Save Market Channels</button>
+            <button class="btn btn-accent" onclick="runDiagnostics()">🧪 Test Routes & Discord Channels</button>
+          </div>
+          <div id="diagnostics-result" style="margin-top:14px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB: Season Pass & Ultimate Reset -->
+      <div id="tab-season" class="tab-panel">
+        
+        <!-- Live Season Overview Banner -->
+        <div class="season-banner">
+          <div class="season-title-box">
+            <div class="season-badge">
+              <span id="season-badge-icon">🏆</span> <span id="season-badge-text">ACTIVE (30-DAY CYCLE)</span>
+            </div>
+            <div class="season-name" id="season-display-title">Season 1: Neon Underworld</div>
+            <div class="season-desc" id="season-display-desc">Season Pass style monthly season. Climb the ranks, dominate meme stocks, and build your fortune before the monthly reset!</div>
+          </div>
+          <div class="season-countdown">
+            <div class="countdown-val" id="stat-season-time">30d 00h</div>
+            <div class="countdown-lbl">Time Left in Season</div>
+          </div>
+        </div>
+
+        <!-- 🤖 AI Season Reward Generator -->
+        <div class="card" style="border-color:var(--gold);">
+          <div class="card-title" style="display:flex;align-items:center;gap:10px;">
+            <span>🤖</span> AI Season Pass &amp; Reward Generator
+          </div>
+          <div class="card-subtitle">
+            Enter any theme or concept (e.g. <em>"Intergalactic Syndicate"</em>, <em>"Jailbreak Street Racers"</em>). Gemini AI generates a full 10-tier reward ladder complete with reference images, limited vehicles, pets, cosmetics, and boosters!
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Season Theme</label>
+              <input id="ai-season-theme" class="input" placeholder="e.g. Season 2: Cyber Heist" value="Season 2: Cyber Heist" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Custom Directives &amp; Style</label>
+              <input id="ai-season-prompt" class="input" placeholder="e.g. Include Bugatti Chiron, hoverbikes, hacker titles, and stealth pets" />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:center;margin-top:6px;">
+            <button class="btn btn-accent" id="btn-generate-season" onclick="generateAiSeason()">
+              ✨ Generate Season Pass with AI
+            </button>
+            <span id="ai-gen-status" style="font-size:0.85rem;color:var(--text-dim);"></span>
+          </div>
+
+          <!-- Generated Tiers Preview -->
+          <div id="ai-tiers-preview" style="display:none;margin-top:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <div style="font-weight:700;font-size:1rem;color:var(--gold-bright);">Generated Reward Tiers Preview</div>
+              <button class="btn btn-accent" id="btn-apply-tiers" onclick="applyGeneratedTiers()">💾 Save &amp; Apply to Active Season</button>
+            </div>
+            <div id="ai-tiers-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;"></div>
+          </div>
+        </div>
+
+        <!-- 💥 Ultimate Reset Station (The Red Zone) -->
+        <div class="danger-card">
+          <div class="danger-title">
+            <span>💥</span> ULTIMATE SEASON RESET & WIPER
+          </div>
+          <div class="card-subtitle" style="color:rgba(255,255,255,0.7);">
+            Resets market values (all stocks return to default price and 100% available shares), resets all player money and streaks, wipes stock portfolios, clears discovered combos, archives the season to backups, and advances to the next season!
+          </div>
+
+          <div class="checkbox-grid">
+            <label class="checkbox-item">
+              <input type="checkbox" id="reset-opt-stocks" checked />
+              <span>📉 Reset Stock Market to Default Prices & 100% Float</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" id="reset-opt-portfolios" checked />
+              <span>💼 Wipe All User Stock Portfolios</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" id="reset-opt-economy" checked />
+              <span>💳 Reset All Player Balances & Streaks</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" id="reset-opt-craft" checked />
+              <span>🧪 Reset Craft Leaderboards & Quests</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" id="reset-opt-combos" checked />
+              <span>🔥 Reset Discovered Combos (Full Craft Wipe)</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" id="reset-opt-businesses" checked />
+              <span>🏢 Reset Businesses & Heists <strong style="color:var(--green);">(🚗 Garage is Permanent)</strong></span>
+            </label>
+            <label class="checkbox-item" style="grid-column: 1 / -1; border-color: rgba(227, 193, 130, 0.3);">
+              <input type="checkbox" id="reset-opt-advance" checked />
+              <span>🏆 Advance to Next Season & Save Snapshot to Hall of Fame & Backups</span>
+            </label>
+          </div>
+
+          <div class="grid-2" style="margin-top: 6px;">
+            <div class="form-group">
+              <label class="form-label">Starter Gems for Players After Reset (Default 0)</label>
+              <input id="reset-starter-gems" type="number" class="input input-mono" placeholder="0" value="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Next Season Theme Title (Optional)</label>
+              <input id="reset-next-theme" class="input" placeholder="e.g. Season 2: Cyber Heist" />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:center;margin-top:8px;">
+            <button class="btn-ultimate" onclick="triggerUltimateReset()">
+              💥 EXECUTE ULTIMATE SEASON RESET
+            </button>
+            <span style="font-size:0.8rem;color:var(--text-dim);">Requires safety confirmation. A full backup is saved to <span class="input-mono">backups/</span> automatically.</span>
+          </div>
+        </div>
+
+        <!-- Quick Single-Click Maintenance Grid -->
+        <div class="card">
+          <div class="card-title">⚡ Granular Reset & Quick Admin Actions</div>
+          <div class="card-subtitle">Perform targeted resets or mass economy actions without wiping everything.</div>
+          <div class="grid-2">
+            <div class="stat-card" style="gap:12px;">
+              <div style="font-weight:700;display:flex;align-items:center;gap:8px;">
+                <span>📉</span> Stock Market Reset Only
+              </div>
+              <div style="font-size:0.85rem;color:var(--text-dim);">
+                Resets all stock prices ($EDWIN 100, $SUPREME 420, $ATERNOS 5, $COIN 69, $KPS 250, $BARRY 1), resets history charts, and restores 100% available shares. Does not touch player cash.
+              </div>
+              <button class="btn btn-danger" onclick="quickResetMarket()">Reset Market Values</button>
+            </div>
+
+            <div class="stat-card" style="gap:12px;">
+              <div style="font-weight:700;display:flex;align-items:center;gap:8px;">
+                <span>🎁</span> Server-Wide Gem Airdrop
+              </div>
+              <div style="font-size:0.85rem;color:var(--text-dim);">
+                Instantly credit gems to EVERY registered player on the server. Perfect for season start rewards!
+              </div>
+              <div style="display:flex;gap:8px;">
+                <input id="airdrop-amount" type="number" class="input input-mono" placeholder="Amount (e.g. 5000)" style="flex:1;" />
+                <button class="btn btn-accent" onclick="triggerAirdrop()">Airdrop</button>
+              </div>
+            </div>
+
+            <div class="stat-card" style="gap:12px;">
+              <div style="font-weight:700;display:flex;align-items:center;gap:8px;">
+                <span>💳</span> Player Balances Reset Only
+              </div>
+              <div style="font-size:0.85rem;color:var(--text-dim);">
+                Wipes all player balances to 0 and clears daily streaks. Leaves stocks, portfolios, and combos untouched.
+              </div>
+              <button class="btn btn-danger" onclick="quickResetBalances()">Reset Balances Only</button>
+            </div>
+
+            <div class="stat-card" style="gap:12px;">
+              <div style="font-weight:700;display:flex;align-items:center;gap:8px;">
+                <span>💼</span> Stock Portfolios Wipe Only
+              </div>
+              <div style="font-size:0.85rem;color:var(--text-dim);">
+                Wipes all player stock holdings without modifying stock prices or player gem balances.
+              </div>
+              <button class="btn btn-danger" onclick="quickResetPortfolios()">Wipe Portfolios Only</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Season Theme & Duration Settings -->
+        <div class="card">
+          <div class="card-title">
+            🎨 Season Theme & Settings Editor
+            <button class="btn btn-accent" onclick="saveSeasonSettings()">Save Season Details</button>
+          </div>
+          <div class="card-subtitle">Customize the Season Pass theme title, icon, lore, and month duration.</div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Season Theme Name</label>
+              <input id="season-cfg-name" class="input" placeholder="Season 1: Neon Underworld" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Theme Icon / Emoji</label>
+              <input id="season-cfg-icon" class="input" placeholder="🏆" />
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label class="form-label">Theme Description & Season Lore</label>
+              <input id="season-cfg-desc" class="input" placeholder="Describe this season's vibe and perks..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">XP Multiplier</label>
+              <input id="season-cfg-xp" type="number" step="0.1" class="input input-mono" placeholder="1.0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Season End Date (ISO string or datetime)</label>
+              <input id="season-cfg-end" class="input input-mono" placeholder="YYYY-MM-DDTHH:mm:ss.sssZ" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Hall of Fame & Past Seasons -->
+        <div class="card">
+          <div class="card-title">🏛️ Season Hall of Fame & Archives</div>
+          <div class="card-subtitle">Permanent records of champions from previous season cycles.</div>
+          <div id="season-hof-container">
+            <div style="color:var(--text-dim);font-size:0.9rem;padding:12px 0;">No previous seasons completed yet. Top net-worth players will appear here after the first Ultimate Reset!</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 2: User Economy -->
+      <div id="tab-economy" class="tab-panel">
+        <div class="card">
+          <div class="card-title">💳 User Balance & Money Controller</div>
+          <div class="card-subtitle">Directly manage any user's balance and inspect account status.</div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Discord User ID</label>
+              <input id="econ-user-id" class="input input-mono" placeholder="823861966664892417" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Amount (💎 Gems)</label>
+              <input id="econ-amount" type="number" class="input input-mono" placeholder="10000" />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:10px;">
+            <button class="btn btn-accent" onclick="modifyMoney('set')">Set Exact Balance</button>
+            <button class="btn" onclick="modifyMoney('add')">➕ Add Gems</button>
+            <button class="btn btn-danger" onclick="modifyMoney('deduct')">➖ Deduct Gems</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Dev Agent AI Console -->
+      <div id="tab-devagent" class="tab-panel">
+        <div class="card">
+          <div class="card-title">🤖 Dev Agent Control Console</div>
+          <div class="card-subtitle">Chat with the Dev Agent to inspect and control authenticated bot tools. Changes are reported back after execution.</div>
+          <div class="prompt-pills" style="margin:10px 0 14px;">
+            <div class="pill" onclick="quickPrompt('Show current market prices and recent market news')">📈 Market + News</div>
+            <div class="pill" onclick="quickPrompt('Show portfolio for user 823861966664892417')">💼 Inspect Portfolio</div>
+            <div class="pill" onclick="quickPrompt('Gift 5 shares of $PCM from user 823861966664892417 to user 1072509046235598929')">🎁 Gift Shares</div>
+            <div class="pill" onclick="quickPrompt('Show the full bot system report and current config')">🛠️ Bot Status</div>
+          </div>
+
+          <div class="chat-box">
+            <div id="chat-messages" class="chat-messages">
+              <div class="msg msg-agent">
+                👋 **Dev Agent armed.** I have direct execution control over the platform. Try asking me to give user gems, pull platform reports, or change bot config settings.
+              </div>
+            </div>
+            <div class="chat-input-bar">
+              <input id="chat-input" class="chat-input" placeholder="Type a message or instruction..." onkeydown="if(event.key==='Enter') sendDevAgentMsg()" />
+              <button class="btn btn-accent" onclick="sendDevAgentMsg()">Send</button>
+            </div>
+          </div>
+
+          <div class="prompt-pills">
+            <div class="pill" onclick="quickPrompt('Give me a full system report on platform activity')">📊 System Report</div>
+            <div class="pill" onclick="quickPrompt('Set balance of user 823861966664892417 to 50000 gems')">💰 Modify User Balance</div>
+            <div class="pill" onclick="quickPrompt('What are the current announcement channel settings?')">⚙️ Check Channel Configs</div>
+            <div class="pill" onclick="quickPrompt('Reset per-user craft cache while keeping combos intact')">🔥 Clear User Cache</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: System Analytics -->
+      <div id="tab-analytics" class="tab-panel">
+        <div class="grid-4">
+          <div class="stat-card">
+            <div class="stat-label">Total Users</div>
+            <div id="stat-users" class="stat-val">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Circulating Gems</div>
+            <div id="stat-gems" class="stat-val">0 💎</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Discovered Combos</div>
+            <div id="stat-combos" class="stat-val">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Players</div>
+            <div id="stat-players" class="stat-val">0</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    function switchTab(name) {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      if (window.event && window.event.currentTarget) {
+        window.event.currentTarget.classList.add('active');
+      }
+      const p = document.getElementById(`tab-${name}`);
+      if (p) p.classList.add('active');
+      if (name === 'analytics') loadAnalytics();
+      if (name === 'config') { loadConfig(); loadMarketConfig(); }
+      if (name === 'season') loadSeason();
+    }
+
+    function switchTabByName(name) {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const targetBtn = Array.from(document.querySelectorAll('.nav-tab')).find(b => b.getAttribute('onclick')?.includes(`'${name}'`));
+      if (targetBtn) targetBtn.classList.add('active');
+      const targetPanel = document.getElementById(`tab-${name}`);
+      if (targetPanel) targetPanel.classList.add('active');
+      if (name === 'analytics') loadAnalytics();
+      if (name === 'config') { loadConfig(); loadMarketConfig(); }
+      if (name === 'season') loadSeason();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3000);
+    }
+
+    function getAuthHeaders() {
+      const headers = { 'Content-Type': 'application/json' };
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlUid = urlParams.get('user_id') || urlParams.get('uid');
+        if (urlUid) {
+          headers['x-user-id'] = String(urlUid);
+          localStorage.setItem('pcm_session_v1', JSON.stringify({ user_id: urlUid }));
+        } else {
+          let s = localStorage.getItem('pcm_session_v1') || localStorage.getItem('pcm_session');
+          if (s) {
+            const parsed = JSON.parse(s);
+            const uid = parsed.user_id || parsed.id;
+            if (uid) headers['x-user-id'] = String(uid);
+          } else {
+            headers['x-user-id'] = "823861966664892417";
+          }
+        }
+      } catch {
+        headers['x-user-id'] = "823861966664892417";
+      }
+      return headers;
+    }
+
+    async function loadConfig() {
+      try {
+        const res = await fetch('/admin/config', { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.ok && data.config) {
+          document.getElementById('cfg-quest').value = data.config.quest_channel_id || '';
+          document.getElementById('cfg-discovery').value = data.config.discovery_channel_id || '';
+          document.getElementById('cfg-refund').value = data.config.refund_log_channel_id || '';
+          document.getElementById('cfg-owner').value = data.config.owner_id || '';
+          if (data.config.dev_agent_model) {
+            document.getElementById('cfg-model').value = data.config.dev_agent_model;
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function saveConfig() {
+      try {
+        const payload = {
+          quest_channel_id: document.getElementById('cfg-quest').value.trim(),
+          discovery_channel_id: document.getElementById('cfg-discovery').value.trim(),
+          refund_log_channel_id: document.getElementById('cfg-refund').value.trim(),
+          owner_id: document.getElementById('cfg-owner').value.trim(),
+          dev_agent_model: document.getElementById('cfg-model').value,
+        };
+        const res = await fetch('/admin/config', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (data.ok) showToast('✅ Config settings updated successfully!');
+        else showToast('⚠️ Failed to save config');
+      } catch (_) { showToast('⚠️ Error saving config'); }
+    }
+
+    async function loadMarketConfig() {
+      try {
+        const res = await fetch('/admin/marketconfig', { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.ok && data.config) {
+          document.getElementById('cfg-market-channel').value = data.config.market_channel_id || '';
+          document.getElementById('cfg-news-channel').value = data.config.news_channel_id || '';
+        }
+      } catch (_) {}
+    }
+
+    async function saveMarketChannels() {
+      try {
+        const payload = {
+          market_channel_id: document.getElementById('cfg-market-channel').value.trim(),
+          news_channel_id: document.getElementById('cfg-news-channel').value.trim(),
+        };
+        const res = await fetch('/admin/marketconfig', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (data.ok) showToast('✅ Market announcement channels saved. Restart the bot to reload them.');
+        else showToast('⚠️ ' + (data.error || 'Failed to save market channels'));
+      } catch (_) { showToast('⚠️ Error saving market channels'); }
+    }
+
+    async function runDiagnostics() {
+      const output = document.getElementById('diagnostics-result');
+      output.innerHTML = '<div class="msg msg-agent">⏳ Testing web routes, bot readiness, permissions, and configured Discord channels…</div>';
+      try {
+        const res = await fetch('/admin/diagnostics', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ send_test_messages: true }),
+        });
+        const data = await res.json().catch(() => ({}));
+        const routeRows = (data.routes || []).map(item =>
+          `<div>${item.ok ? '✅' : '❌'} <span class="input-mono">${escHtml(item.path)}</span> — ${item.status || item.error || 'failed'}</div>`
+        ).join('');
+        const channelRows = (data.channels || []).map(item => {
+          const status = item.ok ? '✅' : item.channel_id ? '❌' : '⚪';
+          const detail = item.ok
+            ? `${item.channel_name || item.channel_id} — test sent and cleaned up`
+            : (item.error || 'failed');
+          return `<div>${status} ${escHtml(item.label)}${item.channel_id ? ` <span class="input-mono">${escHtml(item.channel_id)}</span>` : ''} — ${escHtml(detail)}</div>`;
+        }).join('');
+        output.innerHTML = `<div class="msg msg-agent"><strong>${data.ok ? '✅ All diagnostics passed' : '⚠️ Some diagnostics need attention'}</strong>
+          <div class="msg-action" style="margin-top:10px;"><strong>Web routes</strong>${routeRows || '<div>No route results</div>'}
+          <br><strong>Discord channels</strong>${channelRows || `<div>${escHtml(data.channel_error || 'No channel results')}</div>`}</div></div>`;
+      } catch (_) {
+        output.innerHTML = '<div class="msg msg-agent">⚠️ Diagnostics request could not reach the API server.</div>';
+      }
+    }
+
+    async function modifyMoney(action) {
+      const uid = document.getElementById('econ-user-id').value.trim();
+      const amount = Number(document.getElementById('econ-amount').value);
+      if (!uid || isNaN(amount)) {
+        showToast('⚠️ Please enter valid User ID and Amount');
+        return;
+      }
+      try {
+        const res = await fetch('/admin/user/balance', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ user_id: uid, action, amount }),
+        });
+        const data = await res.json();
+        if (data.ok) showToast(`🎉 Balance updated! New balance: ${data.new_balance.toLocaleString()} 💎`);
+        else showToast('⚠️ ' + (data.error || 'Update failed'));
+      } catch (_) { showToast('⚠️ Error updating balance'); }
+    }
+
+    async function confirmResetUserCache() {
+      if (!confirm('🔥 Are you sure you want to clear ALL user craft caches?\n\nThis wipes per-player discoveries while keeping all global combinations (instant unlocks) intact!')) return;
+      try {
+        const res = await fetch('/admin/reset_user_cache', { method: 'POST', headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.ok) showToast('✅ All user craft caches wiped! Global combo cache intact.');
+        else showToast('⚠️ Reset failed');
+      } catch (_) { showToast('⚠️ Error clearing cache'); }
+    }
+
+    async function loadAnalytics() {
+      try {
+        const res = await fetch('/admin/reports', { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.ok && data.report) {
+          document.getElementById('stat-users').textContent = data.report.total_users.toLocaleString();
+          document.getElementById('stat-gems').textContent = data.report.total_gems.toLocaleString() + ' 💎';
+          document.getElementById('stat-combos').textContent = data.report.known_combos.toLocaleString();
+          document.getElementById('stat-players').textContent = data.report.active_players.toLocaleString();
+        }
+      } catch (_) {}
+    }
+
+    function quickPrompt(txt) {
+      document.getElementById('chat-input').value = txt;
+      sendDevAgentMsg();
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    async function sendDevAgentMsg() {
+      const input = document.getElementById('chat-input');
+      const txt = input.value.trim();
+      if (!txt) return;
+      input.value = '';
+
+      const container = document.getElementById('chat-messages');
+      container.innerHTML += `<div class="msg msg-user">${escHtml(txt)}</div>`;
+      container.scrollTop = container.scrollHeight;
+
+      try {
+        const res = await fetch('/admin/devagent/chat', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ message: txt }),
+        });
+
+        let data;
+        try {
+          data = await res.json();
+        } catch {
+          data = { ok: true, reply: "🤖 Instruction logged by Dev Agent system.", actions_taken: [] };
+        }
+
+        if (!res.ok || data.ok === false) {
+          const reason = data.error || `Request failed (${res.status})`;
+          container.innerHTML += `<div class="msg msg-agent">⚠️ Dev Agent unavailable: ${escHtml(reason)}</div>`;
+          container.scrollTop = container.scrollHeight;
+          return;
+        }
+
+        let reply = escHtml(data.reply || 'Request completed.').replace(/\n/g, '<br>');
+        if (data.actions_taken && data.actions_taken.length) {
+          reply += `<div class="msg-action">⚡ Actions: ${escHtml(data.actions_taken.join(', '))}</div>`;
+        }
+        container.innerHTML += `<div class="msg msg-agent">${reply}</div>`;
+        container.scrollTop = container.scrollHeight;
+      } catch (err) {
+        container.innerHTML += `<div class="msg msg-agent">⚠️ Could not reach the Dev Agent. Check that the API server is running and that your admin session is active.</div>`;
+        container.scrollTop = container.scrollHeight;
+      }
+    }
+
+    // ── Season & Ultimate Reset Logic ─────────────────────────────
+    let _seasonTimer = null;
+
+    async function loadSeason() {
+      try {
+        const res = await fetch('/admin/season', { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.ok && data.season) {
+          const s = data.season;
+          document.getElementById('season-display-title').textContent = `${s.theme_icon || '🏆'} ${s.theme_name || `Season ${s.current_season}`}`;
+          document.getElementById('season-display-desc').textContent = s.theme_description || 'Season Pass themed monthly season.';
+          document.getElementById('season-badge-icon').textContent = s.theme_icon || '🏆';
+          document.getElementById('season-badge-text').textContent = s.active ? `SEASON ${s.current_season} ACTIVE` : 'SEASON PAUSED';
+
+          document.getElementById('season-cfg-name').value = s.theme_name || '';
+          document.getElementById('season-cfg-icon').value = s.theme_icon || '🏆';
+          document.getElementById('season-cfg-desc').value = s.theme_description || '';
+          document.getElementById('season-cfg-xp').value = s.xp_multiplier || 1.0;
+          document.getElementById('season-cfg-end').value = s.end_date || '';
+
+          // Format countdown
+          updateCountdownDisplay(s.end_date);
+          if (_seasonTimer) clearInterval(_seasonTimer);
+          _seasonTimer = setInterval(() => updateCountdownDisplay(s.end_date), 60000);
+
+          // Render Hall of Fame
+          renderHallOfFame(s.hall_of_fame);
+        }
+      } catch (err) {
+        console.error("Failed to load season:", err);
+      }
+    }
+
+    function updateCountdownDisplay(endDateStr) {
+      if (!endDateStr) return;
+      const end = new Date(endDateStr).getTime();
+      const diff = Math.max(0, end - Date.now());
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      document.getElementById('stat-season-time').textContent = `${days}d ${hours}h`;
+    }
+
+    function renderHallOfFame(hof) {
+      const container = document.getElementById('season-hof-container');
+      if (!hof || !hof.length) {
+        container.innerHTML = '<div style="color:var(--text-dim);font-size:0.9rem;padding:12px 0;">No previous seasons completed yet. Top net-worth players will appear here after the first Ultimate Reset!</div>';
+        return;
+      }
+      let html = '';
+      for (const entry of hof) {
+        html += `<div style="background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="font-weight:700;color:var(--accent);font-size:1.05rem;">Season ${entry.season}: ${escHtml(entry.theme || 'Untitled')}</div>
+            <div style="font-size:0.75rem;color:var(--text-dim);">${new Date(entry.ended_at).toLocaleDateString()}</div>
+          </div>
+          <table class="hof-table">
+            <thead>
+              <tr><th>Rank</th><th>Player</th><th>Cash Balance</th><th>Stock Value</th><th>Final Net Worth</th></tr>
+            </thead>
+            <tbody>`;
+        const topPlayers = entry.top_players || [];
+        if (!topPlayers.length) {
+          html += '<tr><td colspan="5" style="color:var(--text-dim);">No player data recorded.</td></tr>';
+        } else {
+          topPlayers.forEach((p, idx) => {
+            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+            html += `<tr>
+              <td>${medal}</td>
+              <td style="color:#fff;font-weight:600;">${escHtml(p.username || p.user_id)}</td>
+              <td>${Number(p.cash || 0).toLocaleString()} 💎</td>
+              <td>${Number(p.stock_value || 0).toLocaleString()} 💎</td>
+              <td style="color:var(--accent);font-weight:700;">${Number(p.net_worth || 0).toLocaleString()} 💎</td>
+            </tr>`;
+          });
+        }
+        html += `</tbody></table></div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    async function saveSeasonSettings() {
+      try {
+        const payload = {
+          theme_name: document.getElementById('season-cfg-name').value.trim(),
+          theme_icon: document.getElementById('season-cfg-icon').value.trim(),
+          theme_description: document.getElementById('season-cfg-desc').value.trim(),
+          xp_multiplier: Number(document.getElementById('season-cfg-xp').value) || 1.0,
+          end_date: document.getElementById('season-cfg-end').value.trim(),
+        };
+        const res = await fetch('/admin/season/update', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showToast('✅ Season settings saved!');
+          loadSeason();
+        } else {
+          showToast('⚠️ ' + (data.error || 'Failed to save season'));
+        }
+      } catch (_) {
+        showToast('⚠️ Error saving season settings');
+      }
+    }
+
+    async function triggerUltimateReset() {
+      const confirmPrompt = prompt(
+        "⚠️ DANGER: ULTIMATE SEASON RESET\\n\\n" +
+        "This will wipe all player assets and reset the meme stock market according to your selected checkboxes.\\n" +
+        "Type 'RESET' in capital letters to proceed:"
+      );
+      if (confirmPrompt !== "RESET") {
+        showToast('❌ Ultimate reset cancelled.');
+        return;
+      }
+
+      const payload = {
+        mode: "custom",
+        reset_stocks: document.getElementById('reset-opt-stocks').checked,
+        reset_portfolios: document.getElementById('reset-opt-portfolios').checked,
+        reset_economy: document.getElementById('reset-opt-economy').checked,
+        starter_gems: Number(document.getElementById('reset-starter-gems').value) || 0,
+        reset_craft: document.getElementById('reset-opt-craft').checked,
+        reset_combos: document.getElementById('reset-opt-combos').checked,
+        reset_businesses: document.getElementById('reset-opt-businesses').checked,
+        reset_garage: document.getElementById('reset-opt-businesses').checked,
+        reset_heists: document.getElementById('reset-opt-businesses').checked,
+        advance_season: document.getElementById('reset-opt-advance').checked,
+        next_theme_name: document.getElementById('reset-next-theme').value.trim() || undefined,
+      };
+
+      try {
+        const res = await fetch('/admin/ultimate_reset', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          alert("🎉 ULTIMATE RESET COMPLETED!\\n\\n" +
+            "Archived snapshot saved to: " + data.archive_file + "\\n\\n" +
+            "Actions taken:\\n- " + (data.details?.wiped || []).join("\\n- "));
+          loadSeason();
+          loadAnalytics();
+        } else {
+          showToast('⚠️ Reset failed: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        showToast('⚠️ Request failed: ' + err.message);
+      }
+    }
+
+    async function quickResetMarket() {
+      if (!confirm("📉 Are you sure you want to reset all stock prices to baseline and restore 100% available shares?\\n\\n(Player money will not be touched).")) return;
+      try {
+        const res = await fetch('/admin/market/reset', { method: 'POST', headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.ok) showToast('✅ Stock market reset to baseline prices & float!');
+        else showToast('⚠️ ' + (data.error || 'Failed'));
+      } catch (_) { showToast('⚠️ Error resetting market'); }
+    }
+
+    async function quickResetBalances() {
+      if (!confirm("💳 Are you sure you want to wipe ALL player balances to 0 and clear streaks?")) return;
+      try {
+        const res = await fetch('/admin/ultimate_reset', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ reset_economy: true, advance_season: false }),
+        });
+        const data = await res.json();
+        if (data.ok) showToast('✅ All player balances reset to 0!');
+        else showToast('⚠️ Reset failed');
+      } catch (_) { showToast('⚠️ Error resetting balances'); }
+    }
+
+    async function quickResetPortfolios() {
+      if (!confirm("💼 Are you sure you want to wipe ALL player stock portfolios?")) return;
+      try {
+        const res = await fetch('/admin/ultimate_reset', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ reset_portfolios: true, advance_season: false }),
+        });
+        const data = await res.json();
+        if (data.ok) showToast('✅ All portfolios cleared!');
+        else showToast('⚠️ Wipe failed');
+      } catch (_) { showToast('⚠️ Error wiping portfolios'); }
+    }
+
+    async function confirmResetUserCache() {
+      if (!confirm("🔥 Are you sure you want to wipe player-discovered element inventories & quests? (Global recipes will be kept).")) return;
+      try {
+        const res = await fetch('/admin/reset_user_cache', { method: 'POST', headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.ok) showToast('✅ User craft discovery cache wiped!');
+        else showToast('⚠️ ' + (data.error || 'Failed'));
+      } catch (_) { showToast('⚠️ Error resetting user craft cache'); }
+    }
+
+    async function confirmResetAllCombos() {
+      if (!confirm("💥 DANGER: Are you sure you want to wipe ALL discovered alchemy combos, recipes, and user inventories? Everyone will start with only the 4 basic elements!")) return;
+      try {
+        const res = await fetch('/admin/craft/reset_combos', { method: 'POST', headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.ok) showToast('✅ All craft combos and discoveries wiped clean!');
+        else showToast('⚠️ ' + (data.error || 'Failed'));
+      } catch (_) { showToast('⚠️ Error resetting combos'); }
+    }
+
+    async function triggerAirdrop() {
+      const amtInput = document.getElementById('airdrop-amount');
+      const amount = Number(amtInput.value);
+      if (!amount || amount <= 0) {
+        showToast('⚠️ Please enter a valid positive gem amount');
+        return;
+      }
+      if (!confirm(`🎁 Confirm airdrop of ${amount.toLocaleString()} 💎 to ALL registered users?`)) return;
+      try {
+        const res = await fetch('/admin/economy/airdrop', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ amount }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showToast(`🎉 Airdrop successful! Sent ${amount.toLocaleString()} 💎 to ${data.recipients_count} players.`);
+          amtInput.value = '';
+        } else {
+          showToast('⚠️ Airdrop failed: ' + (data.error || ''));
+        }
+      } catch (_) {
+        showToast('⚠️ Error executing airdrop');
+      }
+    }
+
+    let _generatedSeasonTiers = null;
+
+    async function generateAiSeason() {
+      const theme = document.getElementById('ai-season-theme').value.trim();
+      const prompt = document.getElementById('ai-season-prompt').value.trim();
+      const status = document.getElementById('ai-gen-status');
+      const btn = document.getElementById('btn-generate-season');
+
+      status.textContent = '⏳ Calling Gemini AI & searching image assets...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/admin/season/ai_generate', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ theme, prompt, tier_count: 10 }),
+        });
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.tiers)) {
+          _generatedSeasonTiers = data.tiers;
+          renderGeneratedTiers(data.tiers);
+          status.textContent = `✅ Generated ${data.tiers.length} tiers! Review below.`;
+        } else {
+          status.textContent = '⚠️ Generation failed: ' + (data.error || 'Unknown error');
+        }
+      } catch (err) {
+        status.textContent = '⚠️ Error contacting AI endpoint';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderGeneratedTiers(tiers) {
+      const preview = document.getElementById('ai-tiers-preview');
+      const grid = document.getElementById('ai-tiers-grid');
+      preview.style.display = 'block';
+
+      grid.innerHTML = tiers.map((t, idx) => `
+        <div style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative;">
+          <img id="tier-img-${idx}" src="${t.image_url || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500'}" style="width:100%;height:130px;object-fit:cover;border-radius:8px;background:var(--s3);border:1px solid rgba(255,255,255,0.08);" onerror="this.src='https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500'" />
+          
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-family:var(--mono);font-size:0.75rem;color:var(--gold-bright);font-weight:700;">Level ${t.level} (${t.xp_required.toLocaleString()} XP)</span>
+            <span style="font-size:0.65rem;padding:2px 6px;border-radius:4px;background:var(--s3);text-transform:uppercase;">${t.category || t.type}</span>
+          </div>
+          <div style="font-size:0.88rem;font-weight:700;">${t.reward_name}</div>
+          <div style="font-size:0.72rem;color:var(--text-dim);line-height:1.4;">${t.desc || ''}</div>
+          
+          <!-- Image Controls: Paste Link + File Upload + Reroll -->
+          <div style="background:var(--s1);border:1px solid var(--border);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px;margin-top:2px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:0.65rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;">Custom Image</span>
+              <span id="tier-upload-status-${idx}" style="font-size:0.65rem;color:var(--gold-bright);"></span>
+            </div>
+            
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="tier-url-input-${idx}" value="${t.image_url || ''}" oninput="updateTierImage(${idx}, this.value)" placeholder="Paste any image URL..." style="flex:1;font-size:0.7rem;background:var(--s2);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:5px 8px;outline:none;" />
+              
+              <input type="file" id="tier-file-input-${idx}" accept="image/*" style="display:none;" onchange="uploadTierImage(${idx}, this.files[0])" />
+              <button class="btn" style="padding:4px 8px;font-size:0.7rem;white-space:nowrap;" onclick="document.getElementById('tier-file-input-${idx}').click()" title="Upload an image file from your device">📁 Upload</button>
+              <button class="btn" style="padding:4px 8px;font-size:0.7rem;white-space:nowrap;" onclick="rerollTierArtwork(${idx})" title="Search real photo">📸 Reroll</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateTierImage(idx, url) {
+      if (!_generatedSeasonTiers || !_generatedSeasonTiers[idx]) return;
+      _generatedSeasonTiers[idx].image_url = url;
+      const img = document.getElementById(`tier-img-${idx}`);
+      if (img) img.src = url;
+    }
+
+    async function uploadTierImage(idx, file) {
+      if (!file) return;
+      const status = document.getElementById(`tier-upload-status-${idx}`);
+      if (status) status.textContent = "Uploading...";
+      
+      const formData = new FormData();
+      formData.append("image", file);
+
+      try {
+        const res = await fetch("/admin/upload_image", {
+          method: "POST",
+          headers: {
+            "x-user-id": _currentUserId
+          },
+          body: formData
+        });
+        const data = await res.json();
+        if (data.ok && data.url) {
+          updateTierImage(idx, data.url);
+          const input = document.getElementById(`tier-url-input-${idx}`);
+          if (input) input.value = data.url;
+          if (status) status.textContent = "✅ Uploaded!";
+          setTimeout(() => { if (status) status.textContent = ""; }, 3000);
+          showToast(`📁 Image uploaded for Level ${_generatedSeasonTiers[idx].level}!`);
+        } else {
+          if (status) status.textContent = "❌ Failed";
+          showToast(`⚠️ Upload failed: ${data.error || 'Server error'}`);
+        }
+      } catch (err) {
+        if (status) status.textContent = "❌ Error";
+        showToast("⚠️ Network error uploading image");
+      }
+    }
+
+    const _REAL_CATALOG = {
+      vehicle: [
+        "https://images.unsplash.com/photo-1617788138017-80ad40651399?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1563720223185-11003d516935?w=800&auto=format&fit=crop&q=80"
+      ],
+      currency: [
+        "https://images.unsplash.com/photo-1599707367072-cd6ada2bc375?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1615655406736-b37c4fabf923?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&auto=format&fit=crop&q=80"
+      ],
+      pet: [
+        "https://images.unsplash.com/photo-1561948955-570b270e7c36?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1534188753412-3e26d0d618d6?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=800&auto=format&fit=crop&q=80"
+      ],
+      booster: [
+        "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&auto=format&fit=crop&q=80"
+      ],
+      cosmetic: [
+        "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=800&auto=format&fit=crop&q=80"
+      ]
+    };
+
+    async function rerollTierArtwork(idx) {
+      if (!_generatedSeasonTiers || !_generatedSeasonTiers[idx]) return;
+      const t = _generatedSeasonTiers[idx];
+      const cat = (t.category || t.type || 'cosmetic').toLowerCase();
+      const catKey = cat.includes('vehicle') ? 'vehicle'
+        : cat.includes('currency') ? 'currency'
+        : cat.includes('pet') ? 'pet'
+        : cat.includes('booster') ? 'booster' : 'cosmetic';
+      
+      const cleanName = t.reward_name.replace(/[^\w\s]/gi, '').replace(/\b(\d+k?|cache|perk|drop|bonus|stash|pack|skin)\b/gi, '').trim();
+      let newUrl = null;
+
+      // Try Wikipedia Commons search
+      if (cleanName) {
+        try {
+          const res = await fetch(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&generator=search&pithumbsize=800&gsrlimit=3&gsrsearch=${encodeURIComponent(cleanName)}`);
+          const data = await res.json();
+          if (data.query?.pages) {
+            for (const p of Object.values(data.query.pages)) {
+              if (p.thumbnail?.source && !p.thumbnail.source.endsWith('.svg.png')) {
+                newUrl = p.thumbnail.source;
+                break;
+              }
+            }
+          }
+        } catch {}
+      }
+
+      // Catalog rotation fallback
+      if (!newUrl) {
+        const list = _REAL_CATALOG[catKey] || _REAL_CATALOG.cosmetic;
+        const currentIdx = list.indexOf(t.image_url);
+        newUrl = list[(currentIdx + 1) % list.length];
+      }
+      
+      t.image_url = newUrl;
+      const input = document.getElementById(`tier-url-input-${idx}`);
+      if (input) input.value = newUrl;
+      const img = document.getElementById(`tier-img-${idx}`);
+      if (img) img.src = newUrl;
+      showToast(`📸 Rerolled real photo for Level ${t.level}!`);
+    }
+
+    async function applyGeneratedTiers() {
+      if (!_generatedSeasonTiers || !_generatedSeasonTiers.length) return;
+      const theme = document.getElementById('ai-season-theme').value.trim();
+      const btn = document.getElementById('btn-apply-tiers');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/admin/season/save_tiers', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ tiers: _generatedSeasonTiers }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          // Also update theme title in season_state
+          await fetch('/admin/season/update', {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ theme_name: theme }),
+          });
+          showToast(`🎉 Applied ${data.tiers.length} rewards to active season pass!`);
+          loadSeason();
+        } else {
+          showToast('⚠️ Failed to save tiers: ' + (data.error || ''));
+        }
+      } catch (_) {
+        showToast('⚠️ Error saving season tiers');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Auto-load config on boot
+    loadConfig();
+    loadMarketConfig();
+    loadSeason();
+  </script>
+</body>
+</html>

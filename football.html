@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PCM Football Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070809;--s1:#0e1116;--s2:#141821;--s3:#1b212c;
+  --border:#23293580;--border2:#343d4f;
+  --green:#1f9d5c;--green-bright:#34d399;
+  --red:#e5534b;
+  --gold:#c9a25d;--gold-bright:#e3c182;--gold-glow:rgba(201,162,93,.22);
+  --blue:#6ca8e8;
+  --text:#eef0f3;--text-dim:#8b93a3;--text-muted:#565d6c;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --display:'Fraunces','Georgia',serif;
+  --mono:'IBM Plex Mono','SF Mono','Fira Code',monospace;
+  --r:10px;--r2:16px;--r3:22px;
+  --shadow-card:0 24px 70px -28px rgba(0,0,0,.8);
+  --glass:rgba(20,24,33,.55);
+}
+[data-theme="light"]{
+  --bg:#f3f0e9;--s1:#ffffff;--s2:#f1ede4;--s3:#e9e3d6;
+  --border:#dcd5c5cc;--border2:#cdc4ae;
+  --text:#272318;--text-dim:#7a7263;--text-muted:#a59c89;
+  --gold:#a9783c;--gold-bright:#a9783c;--glass:rgba(255,255,255,.6);
+}
+html{font-size:14px}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden;position:relative;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1;}
+.aurora{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.aurora span{position:absolute;display:block;border-radius:50%;filter:blur(80px);opacity:.5;mix-blend-mode:screen}
+.aurora .a1{width:46vw;height:46vw;left:-8vw;top:-10vw;background:radial-gradient(circle,rgba(201,162,93,.55),transparent 70%);animation:floatA 18s ease-in-out infinite alternate}
+.aurora .a2{width:42vw;height:42vw;right:-6vw;top:6vw;background:radial-gradient(circle,rgba(52,211,153,.40),transparent 70%);animation:floatB 22s ease-in-out infinite alternate}
+.aurora .a3{width:50vw;height:50vw;left:25vw;bottom:-20vw;background:radial-gradient(circle,rgba(108,168,232,.35),transparent 70%);animation:floatC 26s ease-in-out infinite alternate}
+@keyframes floatA{to{transform:translate(8vw,6vw) scale(1.15)}}
+@keyframes floatB{to{transform:translate(-7vw,5vw) scale(1.2)}}
+@keyframes floatC{to{transform:translate(4vw,-8vw) scale(1.1)}}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::selection{background:var(--gold-glow);color:var(--gold-bright)}
+
+/* ADMIN PANEL */
+.admin-form{display:flex;flex-direction:column;gap:10px}
+.admin-form label{font-size:.78rem;font-weight:600;color:var(--text-dim);margin-top:2px}
+.admin-form input,.admin-form select{background:var(--s1);border:1px solid var(--border2);color:var(--text);border-radius:var(--r);padding:10px 12px;font-size:.85rem;font-family:var(--sans);width:100%}
+.admin-form input:focus,.admin-form select:focus{outline:none;border-color:var(--gold)}
+.admin-form select option{background:var(--s1)}
+.admin-action-row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--border)}
+.admin-action-row:last-child,.admin-action-row:only-child{border-bottom:none}
+.admin-label{font-weight:700;font-size:.9rem;margin-bottom:4px}
+.admin-hint{font-size:.78rem;color:var(--text-dim);line-height:1.55}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:28px;padding:20px}
+.login-logo{font-family:var(--display);font-size:2.8rem;font-weight:600;letter-spacing:-.01em}
+.login-logo span{color:var(--gold-bright);font-style:italic}
+.login-sub{font-size:.85rem;color:var(--text-dim);text-align:center;max-width:340px;line-height:1.7}
+.login-box{background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--border2);border-radius:var(--r2);padding:32px;width:360px;box-shadow:var(--shadow-card)}
+.login-box input{width:100%;background:var(--s1);border:1px solid var(--border2);color:var(--text);border-radius:var(--r);padding:12px 14px;font-size:.9rem;font-family:var(--sans);margin:8px 0}
+.login-box input:focus{outline:none;border-color:var(--gold)}
+.token-checking{text-align:center;padding:20px 0}
+.token-spinner{width:30px;height:30px;border:2.5px solid var(--border2);border-top-color:var(--gold-bright);border-radius:50%;animation:spin .85s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.token-error-icon{font-size:2.2rem;text-align:center;margin-bottom:10px}
+.token-error-msg{font-size:.95rem;color:var(--gold-bright);text-align:center;margin-bottom:8px;font-weight:700;font-family:var(--display)}
+.token-error-sub{font-size:.78rem;color:var(--text-dim);text-align:center;line-height:1.65}
+.token-error-sub strong{color:var(--text)}
+
+/* HEADER */
+header{background:rgba(10,12,16,.6);backdrop-filter:blur(16px) saturate(150%);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:11px;font-size:1.05rem;font-weight:700;font-family:var(--display)}
+.logo-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;color:#1a1305;background:linear-gradient(135deg,var(--gold-bright),var(--gold));box-shadow:0 4px 18px -4px rgba(201,162,93,.6)}
+.header-center{display:flex;gap:2px;background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:3px}
+.nav-btn{background:none;border:none;color:var(--text-dim);padding:8px 16px;border-radius:9px;cursor:pointer;font-size:.81rem;font-weight:600;transition:all .2s}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:#0a0c10;background:linear-gradient(135deg,var(--gold-bright),var(--gold));box-shadow:0 2px 12px -2px rgba(201,162,93,.5)}
+.header-right{display:flex;align-items:center;gap:12px}
+.balance-pill{background:var(--gold-glow);border:1px solid rgba(201,162,93,.3);padding:6px 14px;border-radius:14px;font-family:var(--mono);font-size:.8rem;color:var(--gold-bright);font-weight:600;white-space:nowrap}
+.icon-btn{width:36px;height:36px;border-radius:10px;background:var(--s2);border:1px solid var(--border);color:var(--text-dim);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.icon-btn:hover{color:var(--gold-bright);border-color:var(--gold);transform:rotate(25deg)}
+
+/* LAYOUT */
+.page{max-width:1100px;margin:0 auto;padding:30px 24px 60px}
+.reveal{opacity:0;transform:translateY(16px);animation:reveal .6s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes reveal{to{opacity:1;transform:none}}
+.fb-hero{position:relative;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;background:linear-gradient(150deg,var(--s2),var(--s1));border:1px solid var(--border2);border-radius:var(--r3);padding:22px 28px;margin-bottom:22px;overflow:hidden;box-shadow:var(--shadow-card)}
+.fb-hero::before{content:"";position:absolute;top:-40%;right:-10%;width:340px;height:340px;background:radial-gradient(circle,var(--gold-glow),transparent 70%);pointer-events:none}
+.fb-hero-title{font-family:var(--display);font-size:1.7rem;font-weight:700;position:relative;z-index:1}
+.fb-hero-sub{color:var(--text-dim);font-size:.82rem;margin-top:4px;font-family:var(--mono);position:relative;z-index:1}
+.club-selector{background:var(--s1);border:1px solid var(--border2);color:var(--gold-bright);font-weight:700;border-radius:var(--r);padding:8px 14px;font-size:.85rem;font-family:var(--sans);cursor:pointer}
+.club-selector:focus{outline:none;border-color:var(--gold)}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:4px;margin-bottom:24px;flex-wrap:wrap}
+.tab{flex:1;min-width:100px;background:none;border:none;color:var(--text-dim);padding:10px 12px;border-radius:10px;cursor:pointer;font-size:.82rem;font-weight:700;font-family:var(--sans);transition:all .2s}
+.tab:hover{color:var(--text)}
+.tab.active{color:#0a0c10;background:linear-gradient(135deg,var(--gold-bright),var(--gold))}
+.panel{display:none}
+.panel.active{display:block;animation:reveal .5s cubic-bezier(.2,.8,.2,1) forwards}
+
+.card{background:linear-gradient(160deg,var(--s2),var(--s1));border:1px solid var(--border);border-radius:var(--r2);padding:24px;margin-bottom:20px}
+.card h2{font-family:var(--display);font-size:1.15rem;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.empty-note{color:var(--text-dim);font-size:.85rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.stat-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.stat-box{flex:1;min-width:120px;background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.stat-box .k{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);font-weight:700}
+.stat-box .v{font-family:var(--mono);font-size:1.25rem;color:var(--gold-bright);margin-top:4px}
+.group-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--gold-bright);margin-bottom:8px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--border)}
+th{color:var(--text-dim);font-weight:600;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right;font-family:var(--mono)}
+.qual{color:var(--green-bright);font-weight:700}
+.bot{color:var(--text-muted)}
+.pos-chip{display:inline-block;min-width:34px;text-align:center;font-size:.66rem;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--s3);color:var(--gold-bright);font-family:var(--mono)}
+.flavor-tag{font-size:.75rem;color:var(--text-dim);font-style:italic;margin-top:2px}
+.list-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);font-size:.85rem;gap:12px}
+.list-row:last-child{border-bottom:none}
+.list-meta b{color:var(--gold-bright)}
+.price{font-family:var(--mono);color:var(--gold-bright);font-weight:600}
+.btn{padding:7px 16px;border:none;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:var(--sans);background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#1a1305}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+.btn.ghost{background:var(--s2);border:1px solid var(--border2);color:var(--text)}
+.btn.danger{background:none;border:1px solid var(--red);color:var(--red)}
+
+.create-form input,.create-form select{width:100%;background:var(--s1);border:1px solid var(--border2);color:var(--text);border-radius:var(--r);padding:12px 14px;font-size:.9rem;font-family:var(--sans);margin:6px 0 14px}
+.create-form input:focus,.create-form select:focus{outline:none;border-color:var(--gold)}
+
+/* TACTICS PITCH & CHAT */
+.tactics-container{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+@media(max-width:850px){.tactics-container{grid-template-columns:1fr}}
+.pitch-card{background:var(--s1);border:1px solid var(--border2);border-radius:var(--r2);padding:16px;position:relative;user-select:none}
+.pitch-svg{width:100%;height:380px;background:linear-gradient(180deg,#153823,#0d2516);border:2px solid rgba(255,255,255,.2);border-radius:12px;display:block;touch-action:none}
+.pitch-marker{cursor:grab;transition:transform .05s}
+.pitch-marker:active{cursor:grabbing}
+.pitch-marker circle{fill:var(--gold);stroke:#1a1305;stroke-width:2px}
+.pitch-marker text{fill:#000;font-weight:800;font-size:11px;font-family:var(--mono);text-anchor:middle;dominant-baseline:central}
+
+.tactics-controls{display:flex;flex-direction:column;gap:14px}
+.control-group{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px}
+.control-group label{font-size:.75rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:6px}
+.control-group select,.control-group input[type="range"]{width:100%;background:var(--s2);border:1px solid var(--border2);color:var(--text);border-radius:6px;padding:8px}
+
+.ai-chat-box{background:var(--s1);border:1px solid var(--border);border-radius:var(--r2);padding:16px;display:flex;flex-direction:column;height:340px}
+.ai-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px;padding-right:4px}
+.chat-msg{font-size:.8rem;padding:8px 12px;border-radius:8px;max-width:85%;line-height:1.45}
+.chat-msg.user{background:var(--s3);color:var(--text);align-self:flex-end;border-bottom-right-radius:2px}
+.chat-msg.assistant{background:var(--gold-glow);border:1px solid rgba(201,162,93,.3);color:var(--gold-bright);align-self:flex-start;border-bottom-left-radius:2px}
+.chat-input-row{display:flex;gap:8px}
+.chat-input-row input{flex:1;background:var(--s2);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:8px 12px;font-size:.82rem}
+
+.toast{position:fixed;bottom:26px;right:26px;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--border2);border-radius:var(--r);padding:14px 20px;font-size:.85rem;z-index:1000;transform:translateY(90px);opacity:0;transition:all .4s cubic-bezier(.2,.8,.2,1);box-shadow:var(--shadow-card);font-weight:600}
+.toast.show{transform:none;opacity:1}
+.toast.success{border-color:rgba(52,211,153,.4);color:var(--green-bright)}
+.toast.error{border-color:rgba(229,83,75,.4);color:var(--red)}
+
+.settings-backdrop{position:fixed;inset:0;background:rgba(5,6,9,.7);backdrop-filter:blur(3px);z-index:299;opacity:0;visibility:hidden;transition:opacity .25s}
+.settings-backdrop.open{opacity:1;visibility:visible}
+.settings-panel{position:fixed;top:0;right:0;height:100vh;width:340px;max-width:92vw;background:linear-gradient(160deg,var(--s2),var(--s1));border-left:1px solid var(--border2);z-index:300;padding:24px;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.settings-panel.open{transform:none}
+.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.settings-title{font-family:var(--display);font-size:1.2rem}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
+.theme-toggle{position:relative;width:50px;height:28px;border-radius:16px;border:1px solid var(--border2);background:var(--s1);cursor:pointer}
+.theme-toggle-thumb{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--gold-bright),var(--gold));transition:transform .25s}
+.theme-toggle.on .theme-toggle-thumb{transform:translateX(22px)}
+.close-x{background:var(--s2);border:1px solid var(--border);color:var(--text-dim);width:34px;height:34px;border-radius:var(--r);cursor:pointer;font-size:1rem}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(5,6,9,.75);backdrop-filter:blur(4px);z-index:400;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-backdrop.hidden{display:none}
+.modal{background:linear-gradient(160deg,var(--s2),var(--s1));border:1px solid var(--border2);border-radius:var(--r2);padding:28px;width:100%;max-width:420px;box-shadow:var(--shadow-card)}
+.modal h3{font-family:var(--display);font-size:1.1rem;margin-bottom:6px}
+.modal .modal-sub{font-size:.8rem;color:var(--text-dim);margin-bottom:18px}
+.modal input{width:100%;background:var(--s1);border:1px solid var(--border2);color:var(--text);border-radius:var(--r);padding:11px 14px;font-size:.9rem;font-family:var(--mono);margin-bottom:14px}
+.modal input:focus{outline:none;border-color:var(--gold)}
+.modal-btns{display:flex;gap:10px}
+.modal-btns .btn{flex:1;padding:11px 0;font-size:.82rem}
+</style>
+</head>
+<body>
+<div class="aurora"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+<div class="grain"></div>
+
+<div id="login-screen">
+  <div class="login-logo">PCM <span>Football</span></div>
+  <div class="login-sub">Solo Career Mode, self-serve Friends Leagues, interactive Pitch Tactics & Gemini-powered Assistant.</div>
+  <div class="login-box" id="login-box-content">
+    <div class="token-checking"><div class="token-spinner"></div><div>Verifying your access link…</div></div>
+  </div>
+</div>
+
+<header style="display:none" id="app-header">
+  <div class="logo"><div class="logo-icon">⚽</div> Football Manager</div>
+  <div class="header-center">
+    <button class="nav-btn active" data-tab="club">My Club</button>
+    <button class="nav-btn" data-tab="hire">Hire</button>
+    <button class="nav-btn" data-tab="tactics">Tactics</button>
+    <button class="nav-btn" data-tab="trade">Trade & H2H</button>
+    <button class="nav-btn" data-tab="tournament">Tournament</button>
+  </div>
+  <div class="header-right">
+    <span class="balance-pill" id="club-pill">—</span>
+    <button class="icon-btn" onclick="toggleSettings()" title="Settings">⚙</button>
+  </div>
+</header>
+
+<div class="settings-backdrop" id="settings-backdrop" onclick="closeSettings()"></div>
+<div class="settings-panel" id="settings-panel">
+  <div class="settings-head"><div class="settings-title">⚙ Settings</div><button class="close-x" onclick="closeSettings()">✕</button></div>
+  <div class="settings-row"><div><div>Theme</div><div style="font-size:.75rem;color:var(--text-dim)">Dark / light mode</div></div>
+    <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()"><span class="theme-toggle-thumb"></span></button></div>
+  <div class="settings-row"><div><div>Server Guild</div><div style="font-size:.75rem;color:var(--text-dim)" id="set-guild">—</div></div>
+    <button class="btn ghost" onclick="switchGuild()">Switch</button></div>
+</div>
+
+<div class="page" id="app" style="display:none">
+  <div class="fb-hero">
+    <div>
+      <div class="fb-hero-title">⚽ PCM Football Club</div>
+      <div class="fb-hero-sub" id="phase-sub">Select or create a club to play.</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <select class="club-selector" id="club-selector" onchange="switchActiveClub(this.value)">
+        <option value="">+ Start / Select Club</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="club">🏟️ My Club</button>
+    <button class="tab" data-tab="hire">🧑‍💼 Hire</button>
+    <button class="tab" data-tab="tactics">📋 Tactics</button>
+    <button class="tab" data-tab="trade">🤝 Trade & H2H</button>
+    <button class="tab" data-tab="tournament">🏆 Tournament</button>
+    <button class="tab" data-tab="admin" id="tab-admin">🔧 Admin</button>
+  </div>
+
+  <div class="panel active" id="panel-club"></div>
+  <div class="panel" id="panel-hire"></div>
+  <div class="panel" id="panel-tactics"></div>
+  <div class="panel" id="panel-trade"></div>
+  <div class="panel" id="panel-tournament"></div>
+  <div class="panel" id="panel-admin"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Offer modal -->
+<div class="modal-backdrop hidden" id="offer-modal" onclick="if(event.target===this)closeOfferModal()">
+  <div class="modal">
+    <h3>🤝 Make a Transfer Offer</h3>
+    <div class="modal-sub" id="offer-modal-sub">Offer 💎 from your main wallet for this player.</div>
+    <input type="number" id="offer-amount" min="1" placeholder="Amount (💎)" inputmode="numeric"/>
+    <div class="modal-btns">
+      <button class="btn ghost" onclick="closeOfferModal()">Cancel</button>
+      <button class="btn" onclick="submitOffer()">Send Offer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create League Modal -->
+<div class="modal-backdrop hidden" id="league-modal" onclick="if(event.target===this)closeLeagueModal()">
+  <div class="modal">
+    <h3>🏆 Create Friends League</h3>
+    <div class="modal-sub">Spin up a self-serve mini tournament for you and friends.</div>
+    <div class="create-form">
+      <input type="text" id="lg-name" placeholder="League Name (e.g. Champions Cup)"/>
+      <select id="lg-friends"><option value="2">2 Friends</option><option value="4" selected>4 Friends</option><option value="6">6 Friends</option><option value="8">8 Friends</option></select>
+      <select id="lg-teams"><option value="4">4 Total Teams</option><option value="8" selected>8 Total Teams</option><option value="12">12 Total Teams</option><option value="16">16 Total Teams</option></select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn ghost" onclick="closeLeagueModal()">Cancel</button>
+      <button class="btn" onclick="submitCreateLeague()">Create League</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PCM_SESSION_KEY="pcm_session_v1";
+const LS_GUILD="pcm_football_guild";
+function saveSession(uid,username){try{localStorage.setItem(PCM_SESSION_KEY,JSON.stringify({user_id:uid,username}));}catch{}}
+function loadSession(){try{const r=localStorage.getItem(PCM_SESSION_KEY);return r?JSON.parse(r):null;}catch{return null;}}
+function clearSession(){try{localStorage.removeItem(PCM_SESSION_KEY);}catch{}}
+
+let currentUser=null;
+let guildId=localStorage.getItem(LS_GUILD)||"";
+let activeClubId=localStorage.getItem("pcm_active_club")||"";
+let fullState=null;
+let activeTab="club";
+let _acting=false;
+let _pendingOffer=null;
+
+// ── SETTINGS ──
+const SET_KEY="pcm_settings_v1";
+let settings={theme:"dark"};
+try{settings={...settings,...JSON.parse(localStorage.getItem(SET_KEY)||"{}")};}catch{}
+function applySettings(){document.documentElement.setAttribute("data-theme",settings.theme);const tg=document.getElementById("theme-toggle");if(tg)tg.classList.toggle("on",settings.theme==="light");}
+function toggleTheme(){settings.theme=settings.theme==="light"?"dark":"light";try{localStorage.setItem(SET_KEY,JSON.stringify(settings));}catch{}applySettings();}
+function toggleSettings(){document.getElementById("settings-panel").classList.toggle("open");document.getElementById("settings-backdrop").classList.toggle("open");}
+function closeSettings(){document.getElementById("settings-panel").classList.remove("open");document.getElementById("settings-backdrop").classList.remove("open");}
+
+const fmt=n=>(n||0).toLocaleString();
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg,type="success"){const el=document.getElementById("toast");el.textContent=msg;el.className="toast "+type+" show";setTimeout(()=>el.classList.remove("show"),3200);}
+
+// ── LOGIN ──
+async function initLogin(){
+  applySettings();
+  const params=new URLSearchParams(window.location.search);
+  const urlGuild=params.get("guild_id");
+  if(urlGuild&&/^\d+$/.test(urlGuild)){
+    guildId=urlGuild;
+    localStorage.setItem(LS_GUILD,urlGuild);
+  }
+
+  const token=params.get("token");
+  if(token){
+    try{
+      const res=await fetch("/auth/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token})});
+      const data=await res.json();
+      if(res.ok&&data.ok){
+        window.history.replaceState({},"",window.location.pathname);
+        saveSession(data.user_id,data.username);
+        loginAs(data.user_id,data.username);
+        return;
+      }
+    }catch{}
+  }
+  const saved=loadSession();
+  if(saved&&saved.user_id){
+    try{
+      const res=await fetch("/auth/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user_id:saved.user_id})});
+      const data=await res.json();
+      if(res.ok&&data.ok){loginAs(data.user_id,data.username);return;}
+    }catch{loginAs(saved.user_id,saved.username);return;}
+    clearSession();
+  }
+  document.getElementById("login-box-content").innerHTML=`<div class="token-error-icon">🔒</div><div class="token-error-msg">Access Restricted</div>
+    <div class="token-error-sub">Run <strong>/football_panel</strong> in Discord to get your private login link.</div>`;
+}
+
+function loginAs(uid,username){
+  currentUser={id:String(uid),name:username||("User "+String(uid).slice(-4))};
+  saveSession(currentUser.id,currentUser.name);
+  document.getElementById("login-screen").style.display="none";
+  document.getElementById("app-header").style.display="flex";
+  if(!guildId){askGuild();return;}
+  document.getElementById("app").style.display="block";
+  document.getElementById("set-guild").textContent=guildId;
+  refresh();
+}
+
+function askGuild(){
+  document.getElementById("app").style.display="none";
+  document.getElementById("login-screen").style.display="flex";
+  document.getElementById("login-box-content").innerHTML=`<div class="token-error-msg">Select Server (Guild)</div>
+    <div class="token-error-sub">Enter the Server ID for your football club data.</div>
+    <input id="in-guild" placeholder="Server ID" inputmode="numeric"/>
+    <button class="btn" style="width:100%;padding:12px;margin-top:8px" onclick="saveGuild()">Open Dashboard</button>`;
+}
+
+function saveGuild(){
+  const v=(document.getElementById("in-guild").value||"").trim();
+  if(!/^\d+$/.test(v)){toast("Enter valid server ID.","error");return;}
+  guildId=v;localStorage.setItem(LS_GUILD,v);
+  document.getElementById("set-guild").textContent=v;
+  document.getElementById("login-screen").style.display="none";
+  document.getElementById("app").style.display="block";
+  refresh();
+}
+function switchGuild(){localStorage.removeItem(LS_GUILD);guildId="";closeSettings();askGuild();}
+
+// ── TABS ──
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-tab]");
+  if(!t)return;
+  activeTab=t.getAttribute("data-tab");
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.getAttribute("data-tab")===activeTab));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.getAttribute("data-tab")===activeTab));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  const panel=document.getElementById("panel-"+activeTab);
+  if(panel)panel.classList.add("active");
+  if(activeTab==="trade")loadRosters();
+  if(activeTab==="tactics")renderTactics(fullState);
+});
+
+// ── REFRESH & STATE ──
+async function refresh(){
+  let res;
+  try{
+    res=await fetch(`/football.json?guild_id=${guildId}&user_id=${currentUser.id}&active_club_id=${activeClubId}&t=${Date.now()}`).then(r=>r.json());
+  }catch(e){toast("Network error.","error");return;}
+  if(!res.ok){toast(res.error||"Failed to load state","error");return;}
+  fullState=res;
+  renderClubSelector(res.user_clubs, res.active_club);
+  renderHeader(res);
+  renderClub(res);
+  renderHire(res);
+  renderTactics(res);
+  renderTradeAndH2H(res);
+  renderTournament(res);
+  renderAdmin(res);
+}
+
+function switchActiveClub(cid){
+  if(!cid)return;
+  activeClubId=cid;
+  localStorage.setItem("pcm_active_club",cid);
+  refresh();
+}
+
+function renderClubSelector(clubs, active){
+  const sel=document.getElementById("club-selector");
+  let html=`<option value="">+ Start / Select Club</option>`;
+  (clubs||[]).forEach(c=>{
+    const selAttr=(active && active.id===c.id)?'selected':'';
+    html+=`<option value="${c.id}" ${selAttr}>${esc(c.name)} (${c.mode==='career'?'Solo Career':'League'})</option>`;
+  });
+  sel.innerHTML=html;
+}
+
+function renderHeader(s){
+  document.getElementById("club-pill").textContent=`Wallet: ${fmt(s.economy_balance)} 💎`;
+  const ac=s.active_club;
+  if(ac){
+    document.getElementById("phase-sub").textContent=`Active: ${ac.name} (${ac.mode==='career'?'Career Tier '+ac.ai_ladder_tier:'Friends League'}) · Squad: ${ac.players.length}/11`;
+  }else{
+    document.getElementById("phase-sub").textContent="No active club selected. Start Career Mode or join a Friends League below!";
+  }
+}
+
+// ── 1. MY CLUB PANEL ──
+function renderClub(s){
+  const el=document.getElementById("panel-club");
+  const ac=s.active_club;
+  
+  if(!ac){
+    el.innerHTML=`<div class="card">
+      <h2>🏟️ Welcome to PCM Football Manager</h2>
+      <p class="empty-note" style="margin-bottom:16px">You don't have an active club yet. Choose how you want to play:</p>
+      <div class="grid">
+        <div class="control-group" style="padding:18px">
+          <h3 style="color:var(--gold-bright);margin-bottom:8px">⚡ Solo Career Mode (Instant)</h3>
+          <p class="empty-note" style="margin-bottom:14px">Jump straight into a single-player season against AI teams with zero waiting!</p>
+          <div class="create-form">
+            <input id="career-name" placeholder="Your Club Name (e.g. Apex FC)"/>
+            <button class="btn" style="width:100%" onclick="createCareer()">Start Career Club</button>
+          </div>
+        </div>
+        <div class="control-group" style="padding:18px">
+          <h3 style="color:var(--blue);margin-bottom:8px">👥 Friends League</h3>
+          <p class="empty-note" style="margin-bottom:14px">Spin up a league for your group or join an existing league by code.</p>
+          <div class="create-form">
+            <button class="btn ghost" style="width:100%;margin-bottom:10px" onclick="openLeagueModal()">Create New League</button>
+            <input id="join-lg-id" placeholder="League Join Code (e.g. lg_123456)"/>
+            <button class="btn" style="width:100%" onclick="joinLeague()">Join League</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+    return;
+  }
+
+  const r=ac.record||{};
+  let modeSpecificCard="";
+  
+  if(ac.mode==="career"){
+    const md=ac.current_matchday||0;
+    const canSim=md<6 && ac.players.length>=11;
+    const isFinished=md>=6;
+    
+    modeSpecificCard=`<div class="card">
+      <h2>🏆 Career Mode — Tier ${ac.ai_ladder_tier}</h2>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+        <div>Matchday <b>${md}</b> / 6</div>
+        <div>
+          ${canSim?`<button class="btn" onclick="simCareerMatch()">⚽ Simulate Next Matchday</button>`:''}
+          ${isFinished?`<button class="btn" onclick="advanceCareerTier()">🥇 Finish & Advance Tier</button> <button class="btn ghost" onclick="replayCareerTier()">🔁 Replay Tier</button>`:''}
+        </div>
+      </div>
+      <div class="group-label">Career Standings</div>
+      <table>
+        <tr><th>#</th><th>Team</th><th class="num">P</th><th class="num">W</th><th class="num">D</th><th class="num">L</th><th class="num">GD</th><th class="num">Pts</th></tr>
+        ${(ac.career_table||[]).map(row=>`<tr>
+          <td>${row.pos}</td>
+          <td class="${row.is_bot?'bot':''}">${esc(row.name)} ${row.name===ac.name?'(you)':''}</td>
+          <td class="num">${row.P}</td><td class="num">${row.W}</td><td class="num">${row.D}</td>
+          <td class="num">${row.L}</td><td class="num">${row.GD>=0?'+':''}${row.GD}</td>
+          <td class="num"><b>${row.Pts}</b></td>
+        </tr>`).join("")}
+      </table>
+    </div>`;
+  }else if(ac.mode==="league" && s.active_league){
+    const lg=s.active_league;
+    const isCreator=lg.creator_id===currentUser.id;
+    modeSpecificCard=`<div class="card">
+      <h2>👥 ${esc(lg.name)} (Code: <code>${lg.id}</code>)</h2>
+      <p class="empty-note" style="margin-bottom:12px">Phase: <b>${lg.phase}</b> · Friends: ${lg.friend_count}/${lg.friend_slots}</p>
+      ${(lg.phase==='registration'&&isCreator)?`<button class="btn" onclick="startLeague('${lg.id}')">🔒 Lock Registration & Start League</button>`:''}
+      ${(['group','knockout'].includes(lg.phase)&&isCreator)?`<button class="btn" onclick="simLeagueRound('${lg.id}')">⚽ Simulate Next Round</button>`:''}
+    </div>`;
+  }
+
+  el.innerHTML=`<div class="card">
+    <h2>🏟️ ${esc(ac.name)}</h2>
+    <div class="stat-row">
+      <div class="stat-box"><div class="k">Squad Rating</div><div class="v">${ac.rating}</div></div>
+      <div class="stat-box"><div class="k">Club Budget</div><div class="v">${fmt(ac.budget)} 💎</div></div>
+      <div class="stat-box"><div class="k">Record</div><div class="v">${r.W||0}W ${r.D||0}D ${r.L||0}L</div></div>
+      <div class="stat-box"><div class="k">Points</div><div class="v">${r.Pts||0}</div></div>
+    </div>
+    <table>
+      <tr><th>Pos</th><th>Player</th><th class="num">OVR</th><th class="num">Age</th></tr>
+      ${(ac.players||[]).map(p=>`<tr><td><span class="pos-chip">${esc(p.pos)}</span></td><td>${esc(p.name)}</td><td class="num"><b>${p.ovr}</b></td><td class="num">${p.age}</td></tr>`).join("")||`<tr><td colspan="4" class="empty-note">No players in squad yet — head to the Hire tab to sign players!</td></tr>`}
+    </table>
+  </div>${modeSpecificCard}`;
+}
+
+async function createCareer(){
+  const name=(document.getElementById("career-name").value||"").trim();
+  if(!name){toast("Enter a club name.","error");return;}
+  await act("/football/create_career",{team_name:name,username:currentUser.name});
+}
+async function simCareerMatch(){await act("/football/sim_career_match",{active_club_id:activeClubId});}
+async function advanceCareerTier(){await act("/football/advance_career_tier",{active_club_id:activeClubId});}
+async function replayCareerTier(){await act("/football/replay_career_tier",{active_club_id:activeClubId});}
+
+function openLeagueModal(){document.getElementById("league-modal").classList.remove("hidden");}
+function closeLeagueModal(){document.getElementById("league-modal").classList.add("hidden");}
+async function submitCreateLeague(){
+  const name=(document.getElementById("lg-name").value||"").trim();
+  const friends=document.getElementById("lg-friends").value;
+  const teams=document.getElementById("lg-teams").value;
+  closeLeagueModal();
+  await act("/football/create_league",{league_name:name,friend_slots:friends,total_teams:teams,username:currentUser.name});
+}
+async function joinLeague(){
+  const code=(document.getElementById("join-lg-id").value||"").trim();
+  if(!code){toast("Enter league code.","error");return;}
+  await act("/football/join_league",{league_id:code,username:currentUser.name});
+}
+async function startLeague(lid){await act("/football/start_league",{league_id:lid});}
+async function simLeagueRound(lid){await act("/football/sim_league_round",{league_id:lid});}
+
+// ── 2. HIRE PANEL (Personal scouting pool + Transfer Market) ──
+function renderHire(s){
+  const el=document.getElementById("panel-hire");
+  const ac=s.active_club;
+  if(!ac){el.innerHTML=`<div class="card"><p class="empty-note">Create or select a club first.</p></div>`;return;}
+  
+  let poolHtml="";
+  if(ac.players.length < 11){
+    poolHtml=`<div class="card">
+      <h2>🧑‍💼 Personal Scouting Pool (Sign your 11 players)</h2>
+      <p class="empty-note" style="margin-bottom:14px">Your private candidate pool generated by Gemini! Spend your 50,000 💎 budget signing players in any order.</p>
+      ${(ac.personal_pool||[]).map(p=>`<div class="list-row">
+        <span class="list-meta">
+          <span class="pos-chip">${esc(p.pos)}</span> <b>${esc(p.name)}</b> · OVR <b>${p.ovr}</b> · age ${p.age}
+          <div class="flavor-tag">"${esc(p.flavor||'Prospect')}"</div>
+        </span>
+        <span><span class="price">${fmt(Math.round(200 * Math.pow(p.ovr, 1.6) / 50))} 💎</span> <button class="btn" onclick="buyPlayer(${p.id})">Sign</button></span>
+      </div>`).join("")||`<p class="empty-note">Scouting pool empty.</p>`}
+    </div>`;
+  }
+  
+  let marketHtml=`<div class="card">
+    <h2>🛍️ Transfer Market</h2>
+    ${(ac.market||[]).map(p=>`<div class="list-row">
+      <span class="list-meta"><span class="pos-chip">${esc(p.pos)}</span> ${esc(p.name)} · OVR <b>${p.ovr}</b> · age ${p.age}</span>
+      <span><span class="price">${fmt(p.price)} 💎</span> <button class="btn" onclick="buyPlayer(${p.id})">Sign</button></span>
+    </div>`).join("")||`<p class="empty-note">No market players right now.</p>`}
+  </div>`;
+  
+  el.innerHTML=poolHtml+marketHtml;
+}
+
+async function buyPlayer(pid){await act("/football/buy",{player_id:pid,active_club_id:activeClubId});}
+
+// ── 3. TACTICS PANEL (SVG Pitch + Draggable Markers + Sliders + Gemini Chat) ──
+function renderTactics(s){
+  const el=document.getElementById("panel-tactics");
+  const ac=s.active_club;
+  if(!ac){el.innerHTML=`<div class="card"><p class="empty-note">Select a club to set tactics.</p></div>`;return;}
+  
+  const tac=ac.tactics||{};
+  const formation=tac.formation||"4-4-2";
+  const mentality=tac.mentality||"balanced";
+  const tempo=tac.tempo||"normal";
+  const press=tac.press||"medium";
+  
+  el.innerHTML=`<div class="card">
+    <h2>📋 Pitch Tactics & Formation</h2>
+    <div class="tactics-container">
+      <div>
+        <div class="pitch-card">
+          <svg class="pitch-svg" id="pitch-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <!-- Turf lines -->
+            <line x1="0" y1="50" x2="100" y2="50" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <circle cx="50" cy="50" r="15" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <rect x="25" y="80" width="50" height="20" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <rect x="38" y="92" width="24" height="8" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <g id="pitch-markers-layer"></g>
+          </svg>
+        </div>
+        <button class="btn" style="width:100%;margin-top:10px" onclick="saveTactics()">💾 Save Pitch Positions & Tactics</button>
+      </div>
+      <div>
+        <div class="tactics-controls">
+          <div class="control-group">
+            <label>Formation</label>
+            <select id="tac-formation" onchange="applyFormationPreset(this.value)">
+              <option value="4-4-2" ${formation==='4-4-2'?'selected':''}>4-4-2 (Classic Balanced)</option>
+              <option value="4-3-3" ${formation==='4-3-3'?'selected':''}>4-3-3 (Winger Attack)</option>
+              <option value="3-5-2" ${formation==='3-5-2'?'selected':''}>3-5-2 (Midfield Control)</option>
+              <option value="4-2-3-1" ${formation==='4-2-3-1'?'selected':''}>4-2-3-1 (Solid Defense)</option>
+              <option value="3-4-3" ${formation==='3-4-3'?'selected':''}>3-4-3 (All Out Attack)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Mentality</label>
+            <select id="tac-mentality"><option value="defensive" ${mentality==='defensive'?'selected':''}>Defensive</option><option value="balanced" ${mentality==='balanced'?'selected':''}>Balanced</option><option value="attacking" ${mentality==='attacking'?'selected':''}>Attacking</option></select>
+          </div>
+          <div class="control-group">
+            <label>Tempo</label>
+            <select id="tac-tempo"><option value="slow" ${tempo==='slow'?'selected':''}>Slow</option><option value="normal" ${tempo==='normal'?'selected':''}>Normal</option><option value="fast" ${tempo==='fast'?'selected':''}>Fast</option></select>
+          </div>
+          <div class="control-group">
+            <label>Press Intensity</label>
+            <select id="tac-press"><option value="low" ${press==='low'?'selected':''}>Low</option><option value="medium" ${press==='medium'?'selected':''}>Medium</option><option value="high" ${press==='high'?'selected':''}>High</option></select>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;padding:16px">
+          <h3 style="font-size:1rem;margin-bottom:8px">🤖 AI Assistant Coach (Gemini)</h3>
+          <div class="ai-chat-box">
+            <div class="ai-messages" id="ai-messages">
+              ${(tac.ai_chat_history||[]).map(m=>`<div class="chat-msg ${m.role}">${esc(m.content)}</div>`).join("")||`<div class="chat-msg assistant">Ask me how to counter an opponent or optimize your squad!</div>`}
+            </div>
+            <div class="chat-input-row">
+              <input id="ai-chat-input" placeholder="e.g. I want to play on the counter..." onkeydown="if(event.key==='Enter')sendAiTacticsChat()"/>
+              <button class="btn" onclick="sendAiTacticsChat()">Ask</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  
+  renderPitchMarkers(ac);
+}
+
+function getFormationCoordinates(fmtName){
+  const maps={
+    "4-4-2": [
+      {x:50,y:92,pos:"GK"},
+      {x:18,y:72,pos:"DEF"},{x:38,y:74,pos:"DEF"},{x:62,y:74,pos:"DEF"},{x:82,y:72,pos:"DEF"},
+      {x:18,y:48,pos:"MID"},{x:38,y:52,pos:"MID"},{x:62,y:52,pos:"MID"},{x:82,y:48,pos:"MID"},
+      {x:36,y:25,pos:"FWD"},{x:64,y:25,pos:"FWD"}
+    ],
+    "4-3-3": [
+      {x:50,y:92,pos:"GK"},
+      {x:18,y:72,pos:"DEF"},{x:38,y:74,pos:"DEF"},{x:62,y:74,pos:"DEF"},{x:82,y:72,pos:"DEF"},
+      {x:30,y:54,pos:"MID"},{x:50,y:58,pos:"MID"},{x:70,y:54,pos:"MID"},
+      {x:18,y:26,pos:"FWD"},{x:50,y:22,pos:"FWD"},{x:82,y:26,pos:"FWD"}
+    ],
+    "3-5-2": [
+      {x:50,y:92,pos:"GK"},
+      {x:26,y:74,pos:"DEF"},{x:50,y:76,pos:"DEF"},{x:74,y:74,pos:"DEF"},
+      {x:14,y:50,pos:"MID"},{x:32,y:54,pos:"MID"},{x:50,y:56,pos:"MID"},{x:68,y:54,pos:"MID"},{x:86,y:50,pos:"MID"},
+      {x:36,y:25,pos:"FWD"},{x:64,y:25,pos:"FWD"}
+    ],
+    "4-2-3-1": [
+      {x:50,y:92,pos:"GK"},
+      {x:18,y:74,pos:"DEF"},{x:38,y:76,pos:"DEF"},{x:62,y:76,pos:"DEF"},{x:82,y:74,pos:"DEF"},
+      {x:36,y:56,pos:"MID"},{x:64,y:56,pos:"MID"},
+      {x:20,y:38,pos:"MID"},{x:50,y:35,pos:"MID"},{x:80,y:38,pos:"MID"},
+      {x:50,y:20,pos:"FWD"}
+    ],
+    "3-4-3": [
+      {x:50,y:92,pos:"GK"},
+      {x:26,y:75,pos:"DEF"},{x:50,y:77,pos:"DEF"},{x:74,y:75,pos:"DEF"},
+      {x:20,y:52,pos:"MID"},{x:40,y:54,pos:"MID"},{x:60,y:54,pos:"MID"},{x:80,y:52,pos:"MID"},
+      {x:22,y:26,pos:"FWD"},{x:50,y:22,pos:"FWD"},{x:78,y:26,pos:"FWD"}
+    ]
+  };
+  return maps[fmtName]||maps["4-4-2"];
+}
+
+function renderPitchMarkers(ac){
+  const layer=document.getElementById("pitch-markers-layer");
+  if(!layer)return;
+  const players=ac.players||[];
+  const defaultCoords=getFormationCoordinates(ac.tactics?.formation||"4-4-2");
+  const savedPositions=ac.tactics?.positions||[];
+  
+  let html="";
+  for(let i=0; i<Math.min(11, players.length); i++){
+    const p=players[i];
+    const saved = savedPositions.find(pos => pos.player_id === p.id);
+    const x = saved ? saved.x : (defaultCoords[i] ? defaultCoords[i].x : 50);
+    const y = saved ? saved.y : (defaultCoords[i] ? defaultCoords[i].y : 50);
+    html+=`<g class="pitch-marker" data-pid="${p.id}" data-x="${x}" data-y="${y}" transform="translate(${x}, ${y})">
+      <circle r="4"/>
+      <text y="0.5">${esc(p.pos)}</text>
+    </g>`;
+  }
+  layer.innerHTML=html;
+  initMarkerDragging();
+}
+
+function initMarkerDragging(){
+  const svg=document.getElementById("pitch-svg");
+  if(!svg)return;
+  let activeMarker=null;
+
+  svg.querySelectorAll(".pitch-marker").forEach(marker=>{
+    marker.addEventListener("pointerdown",e=>{
+      activeMarker=marker;
+      try{ marker.setPointerCapture(e.pointerId); }catch(err){}
+      e.stopPropagation();
+    });
+    marker.addEventListener("pointermove",e=>{
+      if(!activeMarker||activeMarker!==marker)return;
+      const rect=svg.getBoundingClientRect();
+      const clientX=e.clientX||(e.touches&&e.touches[0].clientX)||0;
+      const clientY=e.clientY||(e.touches&&e.touches[0].clientY)||0;
+      const x=Math.max(5,Math.min(95,Math.round(((clientX-rect.left)/rect.width)*100)));
+      const y=Math.max(5,Math.min(95,Math.round(((clientY-rect.top)/rect.height)*100)));
+      marker.setAttribute("transform",`translate(${x}, ${y})`);
+      marker.dataset.x=x;
+      marker.dataset.y=y;
+    });
+    marker.addEventListener("pointerup",e=>{
+      if(activeMarker===marker){
+        try{ marker.releasePointerCapture(e.pointerId); }catch(err){}
+        activeMarker=null;
+      }
+    });
+  });
+}
+
+function applyFormationPreset(fmtName){
+  if(fullState&&fullState.active_club){
+    const defaultCoords=getFormationCoordinates(fmtName);
+    const markers=document.querySelectorAll("#pitch-markers-layer .pitch-marker");
+    markers.forEach((m, i)=>{
+      const coord=defaultCoords[i]||{x:50,y:50};
+      m.setAttribute("transform",`translate(${coord.x}, ${coord.y})`);
+      m.dataset.x=coord.x;
+      m.dataset.y=coord.y;
+    });
+  }
+}
+
+async function saveTactics(){
+  const formation=document.getElementById("tac-formation").value;
+  const mentality=document.getElementById("tac-mentality").value;
+  const tempo=document.getElementById("tac-tempo").value;
+  const press=document.getElementById("tac-press").value;
+  
+  const positions=Array.from(document.querySelectorAll("#pitch-markers-layer .pitch-marker")).map(m=>({
+    player_id:parseInt(m.dataset.pid),
+    x:parseFloat(m.dataset.x||50),
+    y:parseFloat(m.dataset.y||50)
+  }));
+
+  await act("/football/save_tactics",{
+    active_club_id:activeClubId,
+    formation,mentality,tempo,press,positions
+  });
+}
+
+async function sendAiTacticsChat(){
+  const input=document.getElementById("ai-chat-input");
+  const msg=(input.value||"").trim();
+  if(!msg)return;
+  input.value="";
+  
+  const box=document.getElementById("ai-messages");
+  box.innerHTML+=`<div class="chat-msg user">${esc(msg)}</div>`;
+  box.scrollTop=box.scrollHeight;
+  
+  let res;
+  try{
+    res=await fetch("/football/ai_tactics",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({guild_id:guildId,user_id:currentUser.id,active_club_id:activeClubId,message:msg})
+    }).then(r=>r.json());
+  }catch(e){toast("AI network error","error");return;}
+  
+  if(res.ok&&res.recommendation){
+    const rec=res.recommendation;
+    box.innerHTML+=`<div class="chat-msg assistant">
+      ${esc(rec.explanation)}<br><br>
+      <b>Suggested:</b> ${rec.formation} · ${rec.mentality} · ${rec.tempo} tempo
+    </div>`;
+    box.scrollTop=box.scrollHeight;
+    
+    if(rec.formation){
+      document.getElementById("tac-formation").value=rec.formation;
+      applyFormationPreset(rec.formation);
+    }
+    if(rec.mentality)document.getElementById("tac-mentality").value=rec.mentality;
+    if(rec.tempo)document.getElementById("tac-tempo").value=rec.tempo;
+    if(rec.press)document.getElementById("tac-press").value=rec.press;
+  }else{
+    toast(res.error||"AI failed to respond","error");
+  }
+}
+
+// ── 4. TRADE & H2H CHALLENGES PANEL ──
+function renderTradeAndH2H(s){
+  const el=document.getElementById("panel-trade");
+  const oin=s.offers_in||[], oout=s.offers_out||[];
+  const challenges=s.challenges||[];
+  const ac=s.active_club;
+
+  let challengesHtml=`<div class="card">
+    <h2>⚔️ Head-to-Head Challenges</h2>
+    <div style="display:flex;gap:10px;margin-bottom:14px">
+      <select id="challenge-target-club" style="flex:1;background:var(--s1);border:1px solid var(--border2);color:var(--text);border-radius:var(--r);padding:8px">
+        <option value="">Select a Manager's Club to Challenge...</option>
+        ${(s.user_clubs||[]).filter(c=>!ac||c.id!==ac.id).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}
+      </select>
+      <button class="btn" onclick="sendChallenge()">Send Challenge</button>
+    </div>
+    ${challenges.length?challenges.map(c=>{
+      const isTarget=ac && c.to_club===ac.id;
+      const isPending=c.status==="pending";
+      return `<div class="list-row">
+        <span class="list-meta">${esc(c.from_name)} ⚔️ ${esc(c.to_name)} · Status: <b>${c.status}</b> ${c.result?`(${c.result.a}-${c.result.b})`:''}</span>
+        ${(isTarget&&isPending)?`<span><button class="btn" onclick="respondChallenge(${c.id},'accept')">Accept & Sim</button> <button class="btn danger" onclick="respondChallenge(${c.id},'decline')">Decline</button></span>`:''}
+      </div>`;
+    }).join(""):`<p class="empty-note">No recent challenges.</p>`}
+  </div>`;
+
+  let offersHtml=`<div class="card"><h2>📥 Incoming Transfer Offers</h2>
+    ${oin.length?oin.map(o=>`<div class="list-row">
+      <span class="list-meta">#${o.id} · <b>${fmt(o.amount)} 💎</b> for ${esc(o.player_name)} · from ${esc(o.from_team)}</span>
+      <span><button class="btn" onclick="acceptOffer(${o.id})">Accept</button> <button class="btn danger" onclick="declineOffer(${o.id})">Decline</button></span>
+    </div>`).join(""):`<p class="empty-note">No incoming offers.</p>`}
+  </div>
+  <div class="card"><h2>📤 Your Outgoing Offers</h2>
+    ${oout.length?oout.map(o=>`<div class="list-row"><span class="list-meta">#${o.id} · <b>${fmt(o.amount)} 💎</b> for ${esc(o.player_name)} · to ${esc(o.to_team)}</span><span class="empty-note">pending</span></div>`).join(""):`<p class="empty-note">No pending outgoing offers.</p>`}
+  </div>`;
+
+  let rostersHtml=`<div class="card" id="h2h-rosters"><h2>🔎 Browse Other Managers' Squads</h2><p class="empty-note">Click to load manager rosters for transfer bidding.</p><button class="btn ghost" onclick="loadRosters()">Load Rosters</button></div>`;
+
+  el.innerHTML=challengesHtml+offersHtml+rostersHtml;
+}
+
+async function loadRosters(){
+  const container=document.getElementById("h2h-rosters");
+  if(!container)return;
+  container.innerHTML=`<h2>🔎 Browse Other Managers' Squads</h2><p class="empty-note">Loading rosters...</p>`;
+  let res;
+  try{
+    res=await fetch(`/football/rosters.json?guild_id=${guildId}&t=${Date.now()}`).then(r=>r.json());
+  }catch(e){container.innerHTML=`<p class="empty-note">Failed to load rosters.</p>`;return;}
+  
+  const rosters=res.rosters||[];
+  const myName=fullState?.active_club?.name;
+  let html=`<h2>🔎 Browse Other Managers' Squads</h2>`;
+  rosters.forEach(tm=>{
+    const isMine=myName && tm.team===myName;
+    html+=`<div style="margin-top:12px;padding:12px;background:var(--s2);border-radius:var(--r)">
+      <div style="font-weight:700;margin-bottom:8px;color:var(--gold-bright)">${tm.is_bot?'🤖':'👤'} ${esc(tm.team)} ${isMine?'(you)':''}</div>
+      ${(tm.players||[]).map(p=>`<div class="list-row" style="padding:6px 0">
+        <span class="list-meta"><span class="pos-chip">${esc(p.pos)}</span> ${esc(p.name)} · OVR <b>${p.ovr}</b></span>
+        ${(!isMine && !tm.is_bot)?`<button class="btn ghost" onclick="makeOffer(${p.id},'${esc(p.name).replace(/'/g,"")}')">Offer 💎</button>`:''}
+      </div>`).join("")||`<p class="empty-note">Empty squad.</p>`}
+    </div>`;
+  });
+  container.innerHTML=html||`<p class="empty-note">No other manager squads available.</p>`;
+}
+
+async function sendChallenge(){
+  const targetId=document.getElementById("challenge-target-club").value;
+  if(!targetId){toast("Select a target club.","error");return;}
+  await act("/football/challenge_create",{active_club_id:activeClubId,target_club_id:targetId});
+}
+async function respondChallenge(cid,actType){
+  await act("/football/challenge_respond",{challenge_id:cid,action:actType});
+}
+async function acceptOffer(id){await act("/football/accept",{offer_id:id});}
+async function declineOffer(id){await act("/football/decline",{offer_id:id});}
+
+function makeOffer(pid,pname){
+  _pendingOffer={player_id:pid,player_name:pname};
+  document.getElementById("offer-modal-sub").textContent=`Offer 💎 for ${pname} (deducted from main wallet).`;
+  document.getElementById("offer-amount").value="";
+  document.getElementById("offer-modal").classList.remove("hidden");
+}
+function closeOfferModal(){document.getElementById("offer-modal").classList.add("hidden");}
+async function submitOffer(){
+  if(!_pendingOffer)return;
+  const amt=parseInt(document.getElementById("offer-amount").value,10);
+  if(!amt||amt<=0){toast("Enter valid amount","error");return;}
+  closeOfferModal();
+  await act("/football/offer",{player_id:_pendingOffer.player_id,amount:amt,active_club_id:activeClubId});
+}
+
+// ── 5. TOURNAMENT STANDINGS PANEL ──
+function renderTournament(s){
+  const el=document.getElementById("panel-tournament");
+  const lg=s.active_league;
+  if(!lg){
+    el.innerHTML=`<div class="card"><p class="empty-note">Select or join a Friends League to view group tables, knockout brackets, and Golden Boot scorers.</p></div>`;
+    return;
+  }
+  
+  let html="";
+  const tables=lg.tables||{};
+  if(Object.keys(tables).length){
+    html+=`<div class="card"><h2>📊 ${esc(lg.name)} — Group Tables</h2><div class="grid">${
+      Object.entries(tables).map(([label,rows])=>`<div>
+        <div class="group-label">Group ${esc(label)}</div>
+        <table>
+          <tr><th>#</th><th>Team</th><th class="num">P</th><th class="num">W</th><th class="num">D</th><th class="num">L</th><th class="num">GD</th><th class="num">Pts</th></tr>
+          ${rows.map(r=>`<tr>
+            <td class="${r.pos<=2?'qual':''}">${r.pos}</td>
+            <td class="${r.is_bot?'bot':''}">${esc(r.name)}</td>
+            <td class="num">${r.P}</td><td class="num">${r.W}</td><td class="num">${r.D}</td>
+            <td class="num">${r.L}</td><td class="num">${r.GD>=0?'+':''}${r.GD}</td>
+            <td class="num"><b>${r.Pts}</b></td>
+          </tr>`).join("")}
+        </table></div>`).join("")
+    }</div></div>`;
+  }
+  
+  const bracket=lg.bracket||[];
+  if(bracket.length){
+    html+=`<div class="card"><h2>🏆 Knockout Bracket</h2>${
+      bracket.map(rnd=>`<div class="bracket-round"><h3>${esc(rnd.name)}</h3>${
+        rnd.ties.map(t=>`<div class="tie">${t.played?`${esc(t.a)} <b>${esc(t.score)}</b> ${esc(t.b)} → <span class="w">${esc(t.winner)}</span>`:`${esc(t.a)} vs ${esc(t.b)}`}</div>`).join("")
+      }</div>`).join("")
+    }</div>`;
+  }
+
+  const scorers=lg.scorers||[];
+  if(scorers.length){
+    html+=`<div class="card"><h2>👟 Golden Boot Race</h2><table>
+      <tr><th>#</th><th>Player</th><th>Team</th><th class="num">Goals</th></tr>
+      ${scorers.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.name)}</td><td class="bot">${esc(p.team)}</td><td class="num"><b>${p.goals}</b></td></tr>`).join("")}
+    </table></div>`;
+  }
+
+  el.innerHTML=html||`<div class="card"><p class="empty-note">League fixtures will appear once the creator locks registration.</p></div>`;
+}
+
+// ── 6. ADMIN PANEL ──
+function renderAdmin(s){
+  const el=document.getElementById("panel-admin");
+  el.innerHTML=`<div class="card">
+    <h2>🔧 Administrator Panel</h2>
+    <div class="admin-action-row">
+      <div>
+        <div class="admin-label">Inject Custom Player into Catalogue</div>
+        <div class="admin-hint">Custom players get seeded into scouting pools first.</div>
+      </div>
+    </div>
+    <div class="create-form">
+      <input id="adm-pname" placeholder="Player Name (e.g. Zinedine Zidane)"/>
+      <select id="adm-ppos"><option value="GK">GK</option><option value="DEF">DEF</option><option value="MID" selected>MID</option><option value="FWD">FWD</option></select>
+      <input id="adm-povr" type="number" min="10" max="99" value="88" placeholder="OVR (10-99)"/>
+      <input id="adm-pflavor" placeholder="Flavor text / Tagline"/>
+      <button class="btn" onclick="adminAddCustomPlayer()">Add Custom Player</button>
+    </div>
+    <div class="admin-action-row" style="margin-top:20px">
+      <div>
+        <div class="admin-label">Clear Custom Player Catalogue</div>
+        <div class="admin-hint">Wipes all admin custom players from disk.</div>
+      </div>
+      <button class="btn danger" onclick="adminClearCustomPlayers()">Clear Catalog</button>
+    </div>
+    <div class="admin-action-row" style="margin-top:14px">
+      <div>
+        <div class="admin-label">Reset Server Guild Data</div>
+        <div class="admin-hint">Wipes all leagues and career clubs in this server.</div>
+      </div>
+      <button class="btn danger" onclick="adminResetGuild()">Wipe Guild Data</button>
+    </div>
+  </div>`;
+}
+
+async function adminAddCustomPlayer(){
+  const name=document.getElementById("adm-pname").value;
+  const pos=document.getElementById("adm-ppos").value;
+  const ovr=document.getElementById("adm-povr").value;
+  const flavor=document.getElementById("adm-pflavor").value;
+  await act("/football/admin_control",{action:"add_custom_player",params:{name,pos,ovr,flavor}});
+}
+async function adminClearCustomPlayers(){
+  if(!confirm("Are you sure you want to clear all custom players?"))return;
+  await act("/football/admin_control",{action:"clear_custom_players"});
+}
+async function adminResetGuild(){
+  if(!confirm("Are you sure you want to wipe ALL football data for this server? This cannot be undone."))return;
+  await act("/football/admin_control",{action:"reset_guild"});
+}
+
+// ── GENERIC ACTION FETCH ──
+async function act(path,extra){
+  if(_acting)return;
+  _acting=true;
+  const body=Object.assign({guild_id:guildId,user_id:currentUser.id},extra||{});
+  let res;
+  try{res=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>r.json());}
+  catch(e){_acting=false;toast("Network error.","error");return;}
+  _acting=false;
+  toast(res.ok?(res.message||"Done."):(res.error||"Failed."),res.ok?"success":"error");
+  await refresh();
+}
+
+initLogin();
+</script>
+</body>
+</html>

@@ -1,0 +1,2482 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCM Inf CRAFT</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600&display=swap");
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #070809;
+      --s1: #0e1116;
+      --s2: #141821;
+      --s3: #1b212c;
+      --border: #23293580;
+      --border2: #343d4f;
+      --gold: #c9a25d;
+      --gold-bright: #e3c182;
+      --gold-glow: rgba(201, 162, 93, 0.18);
+      --green: #34d399;
+      --red: #e5534b;
+      --blue: #6ca8e8;
+      --purple: #b598e8;
+      --text: #eef0f3;
+      --text-dim: #8b93a3;
+      --text-muted: #565d6c;
+      --sans: "Inter", -apple-system, sans-serif;
+      --display: "Fraunces", "Georgia", serif;
+      --mono: "IBM Plex Mono", monospace;
+      --r: 9px;
+      --r2: 14px;
+      --c1: #8b93a3;
+      --c2: #34d399;
+      --c3: #6ca8e8;
+      --c4: #b598e8;
+      --c5: #e3c182;
+    }
+
+    html {
+      font-size: 14px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 3px;
+    }
+
+    header {
+      background: rgba(10, 12, 16, 0.8);
+      backdrop-filter: blur(16px) saturate(160%);
+      border-bottom: 1px solid var(--border);
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      flex-shrink: 0;
+      z-index: 50;
+      gap: 10px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--display);
+      font-size: 1.05rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .logo-icon {
+      width: 29px;
+      height: 29px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      color: #1a1305;
+      box-shadow: 0 3px 12px -3px rgba(201, 162, 93, 0.6);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .coin-pill {
+      background: var(--gold-glow);
+      border: 1px solid rgba(201, 162, 93, 0.3);
+      padding: 5px 12px;
+      border-radius: 12px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--gold-bright);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.15s;
+    }
+
+    .coin-pill.bump {
+      animation: coin-bump 0.3s ease;
+    }
+
+    @keyframes coin-bump {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.12);
+      }
+    }
+
+    .elem-pill {
+      background: var(--s2);
+      border: 1px solid var(--border2);
+      padding: 5px 12px;
+      border-radius: 12px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .header-btn {
+      background: var(--s2);
+      border: 1px solid var(--border2);
+      color: var(--text-dim);
+      padding: 6px 13px;
+      border-radius: var(--r);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--sans);
+    }
+
+    .header-btn:hover {
+      color: var(--text);
+      border-color: var(--gold);
+      background: var(--gold-glow);
+    }
+
+    .header-btn.lb {
+      color: var(--gold-bright);
+      border-color: rgba(201, 162, 93, 0.3);
+      background: var(--gold-glow);
+    }
+
+    .header-btn.lb:hover {
+      background: rgba(201, 162, 93, 0.28);
+    }
+
+    .user-pill {
+      background: var(--s3);
+      border: 1px solid var(--border2);
+      padding: 5px 10px;
+      border-radius: var(--r);
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .user-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+    }
+
+    .craft-layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 230px;
+      flex-shrink: 0;
+      background: var(--s1);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-top {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      background: var(--s2);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      padding: 7px 10px 7px 30px;
+      border-radius: var(--r);
+      font-size: 0.78rem;
+      font-family: var(--sans);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--gold);
+    }
+
+    .search-wrap input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.75rem;
+      pointer-events: none;
+    }
+
+    .sidebar-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: var(--r);
+      cursor: grab;
+      transition: background 0.12s;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .sidebar-item:active {
+      cursor: grabbing;
+    }
+
+    .sidebar-item:hover {
+      background: var(--s2);
+    }
+
+    .item-emoji {
+      font-size: 1.05rem;
+      width: 22px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .item-name {
+      font-size: 0.79rem;
+      font-weight: 500;
+      flex: 1;
+      color: var(--text);
+    }
+
+    .item-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .rarity-1 .item-dot {
+      background: var(--c1);
+    }
+
+    .rarity-2 .item-dot {
+      background: var(--c2);
+      box-shadow: 0 0 5px var(--c2);
+    }
+
+    .rarity-3 .item-dot {
+      background: var(--c3);
+      box-shadow: 0 0 5px var(--c3);
+    }
+
+    .rarity-4 .item-dot {
+      background: var(--c4);
+      box-shadow: 0 0 6px var(--c4);
+    }
+
+    .rarity-5 .item-dot {
+      background: var(--c5);
+      box-shadow: 0 0 8px var(--c5);
+      animation: legend-pulse 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes legend-pulse {
+      from {
+        opacity: 0.7;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .sidebar-empty {
+      text-align: center;
+      padding: 20px 10px;
+      color: var(--text-dim);
+      font-size: 0.78rem;
+    }
+
+    .sidebar-foot {
+      padding: 9px;
+      border-top: 1px solid var(--border);
+    }
+
+    .foot-btn {
+      width: 100%;
+      padding: 7px;
+      border: 1px solid var(--border2);
+      background: none;
+      color: var(--text-dim);
+      border-radius: var(--r);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--sans);
+    }
+
+    .foot-btn:hover {
+      color: var(--text);
+      background: var(--s2);
+    }
+
+    .workspace {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle,
+          rgba(255, 255, 255, 0.035) 1px,
+          transparent 1px);
+      background-size: 30px 30px;
+    }
+
+    #node-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .ws-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0.22;
+      gap: 8px;
+      transition: opacity 0.4s;
+      z-index: 2;
+    }
+
+    .ws-hint.hidden {
+      opacity: 0;
+    }
+
+    .ws-hint-icon {
+      font-size: 2.8rem;
+    }
+
+    .ws-hint-text {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .ws-clear {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      background: var(--s2);
+      border: 1px solid var(--border2);
+      color: var(--text-dim);
+      padding: 6px 14px;
+      border-radius: var(--r);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--sans);
+      z-index: 5;
+    }
+
+    .ws-clear:hover {
+      color: var(--text);
+      background: var(--s3);
+    }
+
+    .cache-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: var(--s2);
+      border: 1px solid var(--border2);
+      padding: 5px 10px;
+      border-radius: var(--r);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .cache-badge span {
+      color: var(--gold-bright);
+    }
+
+    .trash-zone {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--s2);
+      border: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: var(--text-dim);
+      z-index: 6;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .trash-zone.drag-over {
+      background: rgba(229, 83, 75, 0.18);
+      border-color: var(--red);
+      transform: scale(1.18);
+      color: var(--red);
+    }
+
+    .elem-chip {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(160deg, var(--s3), var(--s2));
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      padding: 6px 13px 6px 9px;
+      cursor: grab;
+      user-select: none;
+      white-space: nowrap;
+      transition:
+        box-shadow 0.15s,
+        border-color 0.15s,
+        transform 0.15s;
+      box-shadow: 0 3px 12px -5px rgba(0, 0, 0, 0.5);
+      z-index: 10;
+      touch-action: none;
+    }
+
+    .elem-chip:hover {
+      box-shadow: 0 5px 18px -5px rgba(0, 0, 0, 0.4);
+    }
+
+    .elem-chip.dragging {
+      cursor: grabbing;
+      z-index: 100;
+      transform: scale(1.07);
+      box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.6);
+    }
+
+    .elem-chip.loading {
+      opacity: 0.7;
+      cursor: wait;
+      pointer-events: none;
+      animation: chip-pulse 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes chip-pulse {
+      from {
+        opacity: 0.5;
+      }
+
+      to {
+        opacity: 0.8;
+      }
+    }
+
+    .elem-chip.merging {
+      pointer-events: none;
+      animation: merge-out 0.25s ease forwards;
+    }
+
+    @keyframes merge-out {
+      to {
+        transform: scale(0.2);
+        opacity: 0;
+      }
+    }
+
+    .elem-chip.pop-in {
+      animation: pop-in 0.4s cubic-bezier(0.15, 1.5, 0.4, 1) forwards;
+    }
+
+    @keyframes pop-in {
+      from {
+        transform: scale(0.2);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .elem-chip.instant-pop {
+      animation: instant-pop 0.18s cubic-bezier(0.15, 1.5, 0.4, 1) forwards;
+    }
+
+    @keyframes instant-pop {
+      from {
+        transform: scale(0.75);
+        opacity: 0.5;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .chip-emoji {
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .chip-name {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .elem-chip.r2 {
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .elem-chip.r3 {
+      border-color: rgba(108, 168, 232, 0.5);
+    }
+
+    .elem-chip.r4 {
+      border-color: rgba(181, 152, 232, 0.55);
+      box-shadow: 0 3px 16px -5px rgba(181, 152, 232, 0.3);
+    }
+
+    .elem-chip.r5 {
+      border-color: rgba(227, 193, 130, 0.7);
+      box-shadow: 0 3px 20px -5px rgba(227, 193, 130, 0.5);
+      animation: legend-chip 2s ease-in-out infinite alternate;
+    }
+
+    .elem-chip.merge-target {
+      border-color: var(--gold-bright) !important;
+      transform: scale(1.1);
+      box-shadow:
+        0 0 0 3px rgba(227, 193, 130, 0.35),
+        0 8px 24px -6px rgba(227, 193, 130, 0.65) !important;
+    }
+
+    @keyframes legend-chip {
+      from {
+        box-shadow: 0 3px 20px -5px rgba(227, 193, 130, 0.4);
+      }
+
+      to {
+        box-shadow: 0 3px 28px -3px rgba(227, 193, 130, 0.75);
+      }
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 200;
+      animation: particle-fly var(--dur, 0.7s) ease-out forwards;
+    }
+
+    @keyframes particle-fly {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(0);
+        opacity: 0;
+      }
+    }
+
+    .float-text {
+      position: absolute;
+      pointer-events: none;
+      z-index: 201;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      animation: float-up 1.6s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes float-up {
+      0% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(-64px);
+        opacity: 0;
+      }
+    }
+
+    .ring-burst {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 199;
+      animation: ring-expand 0.6s ease-out forwards;
+    }
+
+    @keyframes ring-expand {
+      from {
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0.9;
+      }
+
+      to {
+        transform: translate(-50%, -50%) scale(3);
+        opacity: 0;
+      }
+    }
+
+    .gold-flash {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 199;
+      animation: gold-flash-anim 0.35s ease-out forwards;
+    }
+
+    @keyframes gold-flash-anim {
+      0% {
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0.9;
+      }
+
+      100% {
+        transform: translate(-50%, -50%) scale(2.5);
+        opacity: 0;
+      }
+    }
+
+    .screen-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 400;
+      opacity: 0;
+      animation: flash-out 0.6s ease-out forwards;
+    }
+
+    @keyframes flash-out {
+      0% {
+        opacity: 0.18;
+      }
+
+      100% {
+        opacity: 0;
+      }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 399;
+    }
+
+    .disc-banner {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: linear-gradient(135deg, var(--s2), var(--s3));
+      border-radius: 28px;
+      padding: 0;
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 300;
+      pointer-events: none;
+      overflow: hidden;
+      min-width: 260px;
+    }
+
+    .disc-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .disc-banner-inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 22px;
+    }
+
+    .disc-big-emoji {
+      font-size: 1.6rem;
+    }
+
+    .disc-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .disc-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      opacity: 0.8;
+    }
+
+    .disc-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .disc-coins {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .disc-r1 .disc-banner-inner {
+      border: 1px solid rgba(139, 147, 163, 0.3);
+    }
+
+    .disc-r1 .disc-label {
+      color: var(--c1);
+    }
+
+    .disc-r1 .disc-name {
+      color: var(--text);
+    }
+
+    .disc-r1 .disc-coins {
+      color: var(--c1);
+    }
+
+    .disc-r2 .disc-banner-inner {
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .disc-r2 .disc-label,
+    .disc-r2 .disc-name,
+    .disc-r2 .disc-coins {
+      color: var(--c2);
+    }
+
+    .disc-r3 .disc-banner-inner {
+      border: 1px solid rgba(108, 168, 232, 0.4);
+    }
+
+    .disc-r3 .disc-label,
+    .disc-r3 .disc-name,
+    .disc-r3 .disc-coins {
+      color: var(--c3);
+    }
+
+    .disc-r4 .disc-banner-inner {
+      border: 1px solid rgba(181, 152, 232, 0.45);
+    }
+
+    .disc-r4 .disc-label,
+    .disc-r4 .disc-name,
+    .disc-r4 .disc-coins {
+      color: var(--c4);
+    }
+
+    .disc-r5 .disc-banner-inner {
+      border: 1px solid rgba(227, 193, 130, 0.6);
+    }
+
+    .disc-r5 .disc-label,
+    .disc-r5 .disc-coins {
+      color: var(--c5);
+    }
+
+    .disc-r5 .disc-name {
+      color: var(--c5);
+      text-shadow: 0 0 18px rgba(227, 193, 130, 0.6);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--s2);
+      border: 1px solid var(--border2);
+      border-radius: var(--r);
+      padding: 9px 16px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 500;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      border-color: rgba(229, 83, 75, 0.5);
+      color: var(--red);
+    }
+
+    .toast.cached {
+      border-color: rgba(201, 162, 93, 0.4);
+      color: var(--gold-bright);
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+      z-index: 600;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--s1);
+      border: 1px solid var(--border2);
+      border-radius: var(--r2);
+      padding: 32px;
+      width: min(420px, 92vw);
+      animation: modal-pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes modal-pop {
+      from {
+        opacity: 0;
+        transform: scale(0.94) translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-icon {
+      font-size: 2.4rem;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .modal h2 {
+      font-family: var(--display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .modal p {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      text-align: center;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .modal-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      border: none;
+      color: #1a1305;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-radius: var(--r);
+      cursor: pointer;
+      transition: filter 0.15s;
+      font-family: var(--sans);
+    }
+
+    .modal-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .lb-modal {
+      background: var(--s1);
+      border: 1px solid var(--border2);
+      border-radius: var(--r2);
+      padding: 28px;
+      width: min(580px, 95vw);
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: modal-pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .lb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .lb-title {
+      font-family: var(--display);
+      font-size: 1.2rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .lb-close {
+      background: var(--s2);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      width: 30px;
+      height: 30px;
+      border-radius: var(--r);
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .lb-close:hover {
+      color: var(--text);
+      background: var(--s3);
+    }
+
+    .lb-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 80px 80px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: var(--r);
+      transition: background 0.12s;
+    }
+
+    .lb-row.head {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+      padding: 5px 12px;
+    }
+
+    .lb-row:not(.head):hover {
+      background: var(--s2);
+    }
+
+    .lb-row.me {
+      background: var(--gold-glow);
+      border: 1px solid rgba(201, 162, 93, 0.2);
+    }
+
+    .lb-rank {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-align: center;
+    }
+
+    .lb-rank.r1 {
+      color: #ffd700;
+    }
+
+    .lb-rank.r2 {
+      color: #c0c0c0;
+    }
+
+    .lb-rank.r3 {
+      color: #cd7f32;
+    }
+
+    .lb-user {
+      font-weight: 600;
+      font-size: 0.85rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lb-coins {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--gold-bright);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .lb-elems {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      text-align: right;
+    }
+
+    .lb-best {
+      font-size: 0.8rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-dim);
+    }
+
+    .lb-empty,
+    .lb-loading {
+      text-align: center;
+      padding: 30px;
+      color: var(--text-dim);
+      font-size: 0.84rem;
+    }
+
+    .lb-loading {
+      animation: chip-pulse 1s infinite alternate;
+    }
+
+    .rarity-badge {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.04em;
+      margin-left: 5px;
+    }
+
+    .rb1 {
+      background: rgba(139, 147, 163, 0.12);
+      color: var(--c1);
+      border: 1px solid rgba(139, 147, 163, 0.2);
+    }
+
+    .rb2 {
+      background: rgba(52, 211, 153, 0.1);
+      color: var(--c2);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+    }
+
+    .rb3 {
+      background: rgba(108, 168, 232, 0.1);
+      color: var(--c3);
+      border: 1px solid rgba(108, 168, 232, 0.2);
+    }
+
+    .rb4 {
+      background: rgba(181, 152, 232, 0.1);
+      color: var(--c4);
+      border: 1px solid rgba(181, 152, 232, 0.2);
+    }
+
+    .rb5 {
+      background: rgba(227, 193, 130, 0.12);
+      color: var(--c5);
+      border: 1px solid rgba(227, 193, 130, 0.3);
+    }
+
+    .rb6 {
+      background: rgba(168, 85, 247, 0.14);
+      color: #a855f7;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+
+    .lb-you-row {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <header>
+    <a class="logo" href="/hub" title="Back to Hub" style="text-decoration:none;color:inherit;">
+      <div class="logo-icon">⚗️</div>
+      PCM Inf CRAFT
+    </a>
+    <div class="header-right">
+      <div class="coin-pill" id="coin-pill">💎 0</div>
+      <div class="elem-pill" id="elem-pill">0 found</div>
+      <div class="coin-pill" id="bonus-pill" style="display:none;cursor:pointer;" onclick="openActivity()" title="Today's Bonus Combo — click to see rare discoveries">⚡ BONUS</div>
+      <button class="header-btn" onclick="openQuests()">🎯 Daily Quests</button>
+      <button class="header-btn" onclick="openActivity()">📡 Live Feed</button>
+      <button class="header-btn" onclick="openStats()">📊 My Stats</button>
+      <button class="header-btn" onclick="openLore()">📖 Lore Book</button>
+      <button class="header-btn lb" onclick="openLB()">🏆 Leaderboard</button>
+      <div class="user-pill" id="user-pill">
+        <span class="user-dot"></span>
+        <span id="username-display">…</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="craft-layout">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Search elements…" oninput="filterSidebar()" />
+        </div>
+      </div>
+      <div class="sidebar-list" id="sidebar-list"></div>
+      <div class="sidebar-foot">
+        <button class="foot-btn" onclick="clearBoard()">
+          🧹 Clear Board
+        </button>
+      </div>
+    </aside>
+
+    <main class="workspace" id="workspace">
+      <canvas id="node-canvas"></canvas>
+      <div class="ws-hint" id="ws-hint">
+        <div class="ws-hint-icon">⚗️</div>
+        <div class="ws-hint-text">
+          Click an element to add it<br />drag one onto another to combine
+        </div>
+      </div>
+      <button class="ws-clear" onclick="clearBoard()">Clear Board</button>
+      <div class="cache-badge" id="cache-badge">
+        ⚡ <span id="cache-count">0</span> combos memorised
+      </div>
+      <div class="trash-zone" id="trash-zone" title="Drag a chip here to delete it">🗑️</div>
+    </main>
+  </div>
+
+  <div class="disc-banner" id="disc-banner">
+    <div class="disc-banner-inner">
+      <span class="disc-big-emoji" id="disc-emoji"></span>
+      <div class="disc-text">
+        <span class="disc-label" id="disc-label">Common</span>
+        <span class="disc-name" id="disc-name">Element</span>
+      </div>
+      <span class="disc-coins" id="disc-coins">+10 💎</span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-overlay" id="login-gate" style="display: none; z-index: 700">
+    <div class="modal" style="text-align: center">
+      <div class="modal-icon">🔒</div>
+      <h2>Access Restricted</h2>
+      <p>
+        This page requires a personal access link from Discord.<br /><br />
+        Run <strong>/market</strong> or <strong>/marketpanel</strong> in
+        Discord to get yours,<br />
+        then navigate here from the Hub.
+      </p>
+      <a class="modal-btn" href="/hub" style="display: block; text-decoration: none; margin-top: 8px">← Back to Hub</a>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD MODAL -->
+  <div class="modal-overlay" id="lb-modal-overlay">
+    <div class="lb-modal">
+      <div class="lb-head">
+        <div class="lb-title">🏆 Discovery Leaderboard</div>
+        <button class="lb-close" onclick="closeLB()">✕</button>
+      </div>
+      <div id="lb-content">
+        <div class="lb-loading">Loading…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAILY QUESTS MODAL -->
+  <div class="modal-overlay" id="quests-modal-overlay">
+    <div class="lb-modal" style="max-width: 520px;">
+      <div class="lb-head">
+        <div class="lb-title">🎯 Tiered Daily Quests</div>
+        <button class="lb-close" onclick="closeQuests()">✕</button>
+      </div>
+      <p style="font-size:0.8rem;color:var(--text-dim);margin-bottom:16px;">
+        Craft today's target elements to claim scaling bounty rewards — up to <strong>20,000 💎</strong>!
+      </p>
+      <div id="quests-content">
+        <div class="lb-loading">Loading Quests…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LORE BOOK ENCYCLOPEDIA MODAL -->
+  <div class="modal-overlay" id="lore-modal-overlay">
+    <div class="lb-modal" style="max-width: 650px;">
+      <div class="lb-head">
+        <div class="lb-title">📖 Book of Alchemy Lore</div>
+        <button class="lb-close" onclick="closeLore()">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;">
+        <button class="header-btn" onclick="filterLore(0)">All</button>
+        <button class="header-btn" onclick="filterLore(1)">Common</button>
+        <button class="header-btn" onclick="filterLore(2)">Uncommon</button>
+        <button class="header-btn" onclick="filterLore(3)">Rare</button>
+        <button class="header-btn" onclick="filterLore(4)">Epic</button>
+        <button class="header-btn" onclick="filterLore(5)">Legendary</button>
+      </div>
+      <div id="lore-content" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));gap:10px;">
+        <div class="lb-loading">Loading Lore…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE ACTIVITY FEED MODAL -->
+  <div class="modal-overlay" id="activity-modal-overlay">
+    <div class="lb-modal" style="max-width: 520px;">
+      <div class="lb-head">
+        <div class="lb-title">📡 Live Discovery Feed</div>
+        <button class="lb-close" onclick="closeActivity()">✕</button>
+      </div>
+      <p style="font-size:0.78rem;color:var(--text-dim);margin-bottom:14px;">Recent Rare+ discoveries across the server</p>
+      <div id="activity-content"><div class="lb-loading">Loading feed…</div></div>
+    </div>
+  </div>
+
+  <!-- PERSONAL STATS MODAL -->
+  <div class="modal-overlay" id="stats-modal-overlay">
+    <div class="lb-modal" style="max-width: 480px;">
+      <div class="lb-head">
+        <div class="lb-title">📊 My Alchemy Stats</div>
+        <button class="lb-close" onclick="closeStats()">✕</button>
+      </div>
+      <div id="stats-content"><div class="lb-loading">Loading stats…</div></div>
+    </div>
+  </div>
+
+
+  <script>
+    // ── Constants ──────────────────────────────────────────────────────────
+    const STARTER = [
+      { name: "Water", emoji: "🌊", rarity: 1 },
+      { name: "Fire", emoji: "🔥", rarity: 1 },
+      { name: "Wind", emoji: "🌬️", rarity: 1 },
+      { name: "Earth", emoji: "🌍", rarity: 1 },
+    ];
+    const LS_ELEMS = "pcm_craft_elems_v3";
+    const LS_CACHE = "pcm_craft_cache_v3";
+    const PCM_KEY = "pcm_session_v1";
+    const RARITY_COLORS = [
+      "",
+      "#8b93a3",
+      "#34d399",
+      "#6ca8e8",
+      "#b598e8",
+      "#e3c182",
+      "#a855f7",
+    ];
+    const RARITY_LABELS = [
+      "",
+      "Common",
+      "Uncommon",
+      "Rare",
+      "Epic",
+      "Legendary",
+      "GODLIKE",
+    ];
+    const RARITY_STARS = ["", "", "⭐", "⭐⭐", "✨", "💫", "🌟"];
+    const MERGE_RADIUS = 72; // px — how close two chips must be to combine
+
+    // ── State ──────────────────────────────────────────────────────────────
+    let discovered = [];
+    let comboCache = {}; // "a||b" → {result, emoji}  — the MEMORY SYSTEM
+    let currentUser = null;
+    let gemBalance = 0;
+
+    // ── Auth / Session ─────────────────────────────────────────────────────
+    function loadSession() {
+      try {
+        return JSON.parse(localStorage.getItem(PCM_KEY)) || null;
+      } catch {
+        return null;
+      }
+    }
+    async function fetchBalance(userId) {
+      try {
+        const e = await fetch("/economy.json?t=" + Date.now()).then((r) =>
+          r.json(),
+        );
+        return (e[userId] || {}).balance || 0;
+      } catch {
+        return 0;
+      }
+    }
+    function updateBalanceDisplay() {
+      document.getElementById("coin-pill").textContent =
+        "💎 " + gemBalance.toLocaleString();
+    }
+    async function initAuth() {
+      const saved = loadSession();
+      if (saved && saved.user_id) {
+        try {
+          const res = await fetch("/auth/session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: saved.user_id }),
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            currentUser = { id: data.user_id, name: data.username };
+            gemBalance = data.balance || 0;
+            bootApp();
+            return;
+          }
+        } catch {
+          currentUser = { id: saved.user_id, name: saved.username };
+          gemBalance = await fetchBalance(saved.user_id);
+          bootApp();
+          return;
+        }
+      }
+      document.getElementById("login-gate").style.display = "flex";
+    }
+    function bootApp() {
+      document.getElementById("username-display").textContent =
+        currentUser.name;
+      updateBalanceDisplay();
+      loadState();
+      renderSidebar();
+      updateHint();
+      initNodeCanvas();
+      spawnStarters();
+    }
+
+    // ── Persistence ────────────────────────────────────────────────────────
+    function loadState() {
+      try {
+        discovered = JSON.parse(localStorage.getItem(LS_ELEMS)) || [
+          ...STARTER,
+        ];
+      } catch {
+        discovered = [...STARTER];
+      }
+      try {
+        comboCache = JSON.parse(localStorage.getItem(LS_CACHE)) || {};
+      } catch {
+        comboCache = {};
+      }
+      updateCacheBadge();
+    }
+    function saveState() {
+      localStorage.setItem(LS_ELEMS, JSON.stringify(discovered));
+      localStorage.setItem(LS_CACHE, JSON.stringify(comboCache));
+      updateCacheBadge();
+    }
+    function updateCacheBadge() {
+      document.getElementById("cache-count").textContent =
+        Object.keys(comboCache).length;
+    }
+    function ck(a, b) {
+      return [a.toLowerCase(), b.toLowerCase()].sort().join("||");
+    }
+
+    // ── Sidebar ────────────────────────────────────────────────────────────
+    // BUG FIX: sidebar items previously only had an inline onclick, so nothing
+    // could be dragged onto the board — you could only spawn a chip near the
+    // centre. Items are now built as real DOM nodes with a pointerdown handler
+    // that supports BOTH a quick tap/click (spawn near centre, old behaviour)
+    // AND a press-and-drag straight onto the workspace (or straight onto an
+    // existing chip to combine immediately).
+    function renderSidebar(filter = "") {
+      const list = document.getElementById("sidebar-list");
+      const q = filter.toLowerCase();
+      const items = discovered.filter(
+        (e) => !q || e.name.toLowerCase().includes(q),
+      );
+      list.innerHTML = "";
+      if (!items.length) {
+        list.innerHTML = `<div class="sidebar-empty">No match</div>`;
+        document.getElementById("elem-pill").textContent =
+          discovered.length + " found";
+        updateBalanceDisplay();
+        return;
+      }
+      items
+        .slice()
+        .reverse()
+        .forEach((e) => {
+          const rarity = e.rarity || 1;
+          const row = document.createElement("div");
+          row.className = `sidebar-item rarity-${rarity}`;
+          row.innerHTML = `
+      <span class="item-emoji">${e.emoji}</span>
+      <span class="item-name">${esc(e.name)}</span>
+      <span class="item-dot"></span>`;
+          attachSidebarDrag(row, e.name, e.emoji, rarity);
+          list.appendChild(row);
+        });
+      document.getElementById("elem-pill").textContent =
+        discovered.length + " found";
+      updateBalanceDisplay();
+    }
+    function filterSidebar() {
+      renderSidebar(document.getElementById("search-input").value);
+    }
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ── Chips ──────────────────────────────────────────────────────────────
+    let chips = [],
+      chipId = 0,
+      dragging = null;
+
+    // Chip coords are workspace-relative (CSS absolute inside #workspace),
+    // so we spawn purely in local width/height space — never subtract the
+    // workspace's page offset here.
+    function spawnFromSidebar(name, emoji, rarity) {
+      const ws = document.getElementById("workspace");
+      const w = ws.clientWidth,
+        h = ws.clientHeight;
+      const x = w / 2 + (Math.random() - 0.5) * 260;
+      const y = h / 2 + (Math.random() - 0.5) * 180;
+      spawnChip(
+        name,
+        emoji,
+        rarity,
+        Math.max(20, Math.min(x, w - 130)),
+        Math.max(20, Math.min(y, h - 50)),
+        false,
+        false,
+      );
+      updateHint();
+    }
+
+    function spawnChip(
+      name,
+      emoji,
+      rarity,
+      x,
+      y,
+      isNew = false,
+      isInstant = false,
+    ) {
+      const ws = document.getElementById("workspace");
+      const id = ++chipId;
+      const el = document.createElement("div");
+      const ac = isInstant ? " instant-pop" : isNew ? " pop-in" : "";
+      el.className = `elem-chip r${rarity || 1}${ac}`;
+      el.dataset.id = id;
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      el.innerHTML = `<span class="chip-emoji">${emoji}</span><span class="chip-name">${esc(name)}</span>`;
+      el.addEventListener("pointerdown", onChipPointerDown);
+      el.addEventListener("dblclick", onChipDoubleClick);
+      el.addEventListener("contextmenu", onChipContextMenu);
+      ws.appendChild(el);
+      // Measure size once, right after insertion — chipCenter() reuses
+      // this cached w/h every frame instead of forcing a fresh layout
+      // reflow (offsetWidth/offsetHeight) on every chip on every tick.
+      const w = el.offsetWidth || 110,
+        h = el.offsetHeight || 32;
+      chips.push({ id, name, emoji, rarity: rarity || 1, x, y, w, h, el });
+      if (isNew) ringBurst(x + w / 2, y + h / 2, RARITY_COLORS[rarity || 1]);
+      drawNodeLines();
+      return id;
+    }
+
+    // ── Trash Zone (bottom-left) — drag a chip here to delete it ──────────
+    function isOverTrash(chip) {
+      const ws = document.getElementById("workspace");
+      const trashCx = 14 + 23; // matches .trash-zone left + half its width
+      const trashCy = ws.clientHeight - 14 - 23; // bottom offset + half height
+      const cx = chip.x + chip.w / 2,
+        cy = chip.y + chip.h / 2;
+      return Math.hypot(cx - trashCx, cy - trashCy) < 50;
+    }
+    function deleteChipWithPoof(chip) {
+      const cx = chip.x + chip.w / 2,
+        cy = chip.y + chip.h / 2;
+      particleBurst(cx, cy, 12, "#e5534b");
+      removeChip(chip.id);
+      updateHint();
+      showToast(`🗑️ Deleted ${chip.emoji} ${chip.name}`, "error");
+    }
+    document.getElementById("trash-zone").addEventListener("click", () => {
+      showToast("🗑️ Drag any chip here to delete it", "");
+    });
+
+    // ── Double-click a chip → duplicate it right next to itself ───────────
+    function onChipDoubleClick(e) {
+      e.stopPropagation();
+      const el = e.currentTarget;
+      const id = parseInt(el.dataset.id);
+      const chip = chips.find((c) => c.id === id);
+      if (!chip) return;
+      const ws = document.getElementById("workspace");
+      const nx = Math.max(4, Math.min(chip.x + 44, ws.clientWidth - chip.w - 4));
+      const ny = Math.max(4, Math.min(chip.y + 24, ws.clientHeight - chip.h - 4));
+      spawnChip(chip.name, chip.emoji, chip.rarity, nx, ny, false, true);
+      updateHint();
+      showToast(`🧬 Duplicated ${chip.emoji} ${chip.name}`, "cached");
+    }
+
+    // ── Right-click a chip → instant delete (fast alternative to trash-drag)
+    function onChipContextMenu(e) {
+      e.preventDefault();
+      const el = e.currentTarget;
+      const id = parseInt(el.dataset.id);
+      const chip = chips.find((c) => c.id === id);
+      if (!chip) return;
+      deleteChipWithPoof(chip);
+    }
+
+    function removeChip(id) {
+      const i = chips.findIndex((c) => c.id === id);
+      if (i === -1) return;
+      chips[i].el.remove();
+      chips.splice(i, 1);
+      drawNodeLines();
+    }
+
+    function updateHint() {
+      const h = document.getElementById("ws-hint");
+      chips.length > 0
+        ? h.classList.add("hidden")
+        : h.classList.remove("hidden");
+    }
+
+    // ── Drag: chip → chip (on-board) ─────────────────────────────────────
+    // Uses the Pointer Events API (not mouse-only) so this works with both
+    // mouse and touch/stylus input, and uses setPointerCapture so the drag
+    // keeps tracking even if the pointer moves off the chip briefly.
+    function onChipPointerDown(e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
+      const el = e.currentTarget;
+      const id = parseInt(el.dataset.id);
+      const chip = chips.find((c) => c.id === id);
+      if (!chip) return;
+      el.setPointerCapture(e.pointerId);
+      el.style.zIndex = 100;
+      dragging = {
+        chip,
+        mx: e.clientX,
+        my: e.clientY,
+        ox: chip.x,
+        oy: chip.y,
+      };
+      el.classList.add("dragging");
+      el.addEventListener("pointermove", onChipPointerMove);
+      el.addEventListener("pointerup", onChipPointerUp);
+      el.addEventListener("pointercancel", onChipPointerUp);
+    }
+    function onChipPointerMove(e) {
+      if (!dragging) return;
+      dragging.chip.x = dragging.ox + (e.clientX - dragging.mx);
+      dragging.chip.y = dragging.oy + (e.clientY - dragging.my);
+      dragging.chip.el.style.left = dragging.chip.x + "px";
+      dragging.chip.el.style.top = dragging.chip.y + "px";
+      drawNodeLines();
+      updateMergeHighlight(dragging.chip);
+      document.getElementById("trash-zone").classList.toggle(
+        "drag-over",
+        isOverTrash(dragging.chip),
+      );
+    }
+    async function onChipPointerUp(e) {
+      if (!dragging) return;
+      const el = e.currentTarget;
+      el.removeEventListener("pointermove", onChipPointerMove);
+      el.removeEventListener("pointerup", onChipPointerUp);
+      el.removeEventListener("pointercancel", onChipPointerUp);
+      const moved = dragging.chip;
+      dragging = null;
+      moved.el.classList.remove("dragging");
+      moved.el.style.zIndex = 10;
+      clearMergeHighlight();
+      document.getElementById("trash-zone").classList.remove("drag-over");
+      if (isOverTrash(moved)) {
+        deleteChipWithPoof(moved);
+        return;
+      }
+      const target = chips.find(
+        (c) =>
+          c.id !== moved.id &&
+          Math.hypot(c.x - moved.x, c.y - moved.y) < MERGE_RADIUS,
+      );
+      if (target) await doCombine(moved, target);
+      drawNodeLines();
+    }
+
+    // Live "you're about to merge these" glow — highlights whichever chip
+    // the dragged one is currently hovering close enough to combine with.
+    function updateMergeHighlight(moved) {
+      const target = chips.find(
+        (c) =>
+          c.id !== moved.id &&
+          Math.hypot(c.x - moved.x, c.y - moved.y) < MERGE_RADIUS,
+      );
+      chips.forEach((c) => {
+        if (c === target) c.el.classList.add("merge-target");
+        else c.el.classList.remove("merge-target");
+      });
+    }
+    function clearMergeHighlight() {
+      chips.forEach((c) => c.el.classList.remove("merge-target"));
+    }
+
+    // ── Drag: sidebar → board (new) ─────────────────────────────────────
+    // Press-and-hold + move past a small threshold starts a real drag with a
+    // ghost chip following the pointer; release over empty board space to
+    // place it, or release on top of an existing chip to combine instantly.
+    // A plain tap (no movement) falls back to the old click-to-spawn.
+    function attachSidebarDrag(item, name, emoji, rarity) {
+      item.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        const startX = e.clientX,
+          startY = e.clientY;
+        const pointerId = e.pointerId;
+        let started = false;
+        let ghost = null;
+
+        function toWorkspacePoint(clientX, clientY) {
+          const wsRect = document
+            .getElementById("workspace")
+            .getBoundingClientRect();
+          return { x: clientX - wsRect.left, y: clientY - wsRect.top };
+        }
+
+        function chipNearPoint(wsX, wsY) {
+          return chips.find((c) => {
+            const cc = chipCenter(c);
+            return Math.hypot(cc.x - wsX, cc.y - wsY) < MERGE_RADIUS;
+          });
+        }
+
+        function onMove(ev) {
+          if (ev.pointerId !== pointerId) return;
+          const dx = ev.clientX - startX,
+            dy = ev.clientY - startY;
+          if (!started && Math.hypot(dx, dy) > 6) {
+            started = true;
+            ghost = document.createElement("div");
+            ghost.className = `elem-chip r${rarity}`;
+            ghost.style.position = "fixed";
+            ghost.style.pointerEvents = "none";
+            ghost.style.zIndex = 300;
+            ghost.style.opacity = "0.95";
+            ghost.style.transform = "scale(1.05)";
+            ghost.innerHTML = `<span class="chip-emoji">${emoji}</span><span class="chip-name">${esc(name)}</span>`;
+            document.body.appendChild(ghost);
+          }
+          if (started && ghost) {
+            ghost.style.left = ev.clientX - 22 + "px";
+            ghost.style.top = ev.clientY - 16 + "px";
+            const wsPt = toWorkspacePoint(ev.clientX, ev.clientY);
+            const near = chipNearPoint(wsPt.x, wsPt.y);
+            chips.forEach((c) =>
+              c.el.classList.toggle("merge-target", c === near),
+            );
+          }
+        }
+
+        async function onUp(ev) {
+          if (ev.pointerId !== pointerId) return;
+          document.removeEventListener("pointermove", onMove);
+          document.removeEventListener("pointerup", onUp);
+          document.removeEventListener("pointercancel", onUp);
+          clearMergeHighlight();
+
+          if (!started) {
+            // simple tap → old click-to-spawn-near-centre behaviour
+            spawnFromSidebar(name, emoji, rarity);
+            return;
+          }
+
+          ghost?.remove();
+          const wsEl = document.getElementById("workspace");
+          const wsRect = wsEl.getBoundingClientRect();
+          const inside =
+            ev.clientX > wsRect.left &&
+            ev.clientX < wsRect.right &&
+            ev.clientY > wsRect.top &&
+            ev.clientY < wsRect.bottom;
+          if (!inside) return;
+
+          const wsPt = toWorkspacePoint(ev.clientX, ev.clientY);
+          const dropX = Math.max(
+            10,
+            Math.min(wsPt.x - 55, wsEl.clientWidth - 130),
+          );
+          const dropY = Math.max(
+            10,
+            Math.min(wsPt.y - 16, wsEl.clientHeight - 50),
+          );
+          const target = chipNearPoint(wsPt.x, wsPt.y);
+          const newId = spawnChip(name, emoji, rarity, dropX, dropY);
+          updateHint();
+          if (target) {
+            const newChip = chips.find((c) => c.id === newId);
+            if (newChip) await doCombine(newChip, target);
+          }
+        }
+
+        document.addEventListener("pointermove", onMove);
+        document.addEventListener("pointerup", onUp);
+        document.addEventListener("pointercancel", onUp);
+      });
+    }
+
+    // ── Combine — with instant memory recall ──────────────────────────────
+    async function doCombine(a, b) {
+      const midX = (a.x + b.x) / 2,
+        midY = (a.y + b.y) / 2;
+      const aName = a.name,
+        aEmoji = a.emoji,
+        aR = a.rarity,
+        ax = a.x,
+        ay = a.y;
+      const bName = b.name,
+        bEmoji = b.emoji,
+        bR = b.rarity,
+        bx = b.x,
+        by = b.y;
+
+      a.el.classList.add("merging");
+      b.el.classList.add("merging");
+      const aId = a.id,
+        bId = b.id;
+      setTimeout(() => {
+        removeChip(aId);
+        removeChip(bId);
+      }, 220);
+
+      const pColor = RARITY_COLORS[Math.max(aR, bR)] || "#8b93a3";
+      particleBurst(midX, midY, 20, pColor);
+
+      const key = ck(aName, bName);
+
+      // ── INSTANT MEMORY RECALL ──────────────────────────────────────────
+      // Already know this combo → skip the network entirely, pop result immediately
+      if (comboCache[key]) {
+        const { result, emoji, rarity: cachedRarity } = comboCache[key];
+        goldFlash(midX, midY);
+        const existing = discovered.find(
+          (e) => e.name.toLowerCase() === result.toLowerCase(),
+        );
+        const rarity = existing?.rarity || cachedRarity || 1;
+        spawnChip(result, emoji, rarity, midX, midY, false, true);
+        updateHint();
+        return;
+      }
+
+      // ── FIRST TIME: call server, then save to memory ───────────────────
+      const loadEl = document.createElement("div");
+      loadEl.className = "elem-chip loading";
+      loadEl.style.cssText = `left:${midX}px;top:${midY}px`;
+      loadEl.innerHTML = `<span class="chip-emoji">⏳</span><span class="chip-name">…</span>`;
+      document.getElementById("workspace").appendChild(loadEl);
+
+      try {
+        const resp = await fetch("/craft/combine", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ element1: aName, element2: bName }),
+        });
+        const data = await resp.json();
+        if (!data.ok) throw new Error(data.error || "API error");
+        const { result, emoji } = data;
+
+        // Store in memory — all future uses of this combo are instant
+        comboCache[key] = { result, emoji };
+        saveState();
+
+        loadEl.remove();
+        const existing = discovered.find(
+          (e) => e.name.toLowerCase() === result.toLowerCase(),
+        );
+        const isNew = !existing;
+        const rarity = existing?.rarity || 1;
+        if (isNew) {
+          handleDiscovery(result, emoji, midX, midY, aR, bR, { name: aName, emoji: aEmoji }, { name: bName, emoji: bEmoji });
+        } else {
+          spawnChip(result, emoji, rarity, midX, midY, false);
+        }
+        updateHint();
+        saveState();
+      } catch (err) {
+        loadEl.remove();
+        spawnChip(aName, aEmoji, aR, ax, ay);
+        spawnChip(bName, bEmoji, bR, bx, by);
+        updateHint();
+        showToast("⚠️ " + err.message, "error");
+      }
+    }
+
+    // ── Discovery ──────────────────────────────────────────────────────────
+    async function handleDiscovery(result, emoji, x, y, parentARarity, parentBRarity, parentA, parentB) {
+      const tempRarity = 1; // show immediately as common, update when server responds
+      discovered.push({ name: result, emoji, rarity: tempRarity, recipe: parentA && parentB ? [parentA, parentB] : null });
+      saveState();
+      renderSidebar(document.getElementById("search-input").value);
+      spawnChip(result, emoji, tempRarity, x, y, true);
+      // ── INSTANT banner — no waiting for the server ──
+      showDiscoveryBanner(result, emoji, tempRarity, "Discovered!", 0);
+      if (!currentUser) return;
+      try {
+        const resp = await fetch("/craft/discover", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            user_id: currentUser.id,
+            username: currentUser.name,
+            elementName: result,
+            emoji,
+            parentARarity: parentARarity || 1,
+            parentBRarity: parentBRarity || 1,
+          }),
+        });
+        const data = await resp.json();
+        if (!data.ok) return;
+        const { rarity, label, coins } = data;
+        // NOTE: even if data.alreadyCounted is true (you've discovered this
+        // element before), we still need to sync the REAL rarity in — the
+        // element was only ever shown locally as tempRarity (Common) until
+        // now. Skipping this update is what caused previously-Legendary/
+        // GODLIKE elements to permanently show as Common after a cache
+        // reset or new session.
+        const entry = discovered.find((e) => e.name === result);
+        if (entry) entry.rarity = rarity;
+        // Sync rarity into combo cache too so instant-recall shows right colour
+        for (const k of Object.keys(comboCache)) {
+          if ((comboCache[k].result || "").toLowerCase() === result.toLowerCase())
+            comboCache[k].rarity = rarity;
+        }
+        saveState();
+        renderSidebar(document.getElementById("search-input").value);
+        const chip = chips.find((c) => c.name === result);
+        if (chip) {
+          chip.rarity = rarity;
+          chip.el.className = `elem-chip r${rarity} pop-in`;
+        }
+        if (data.alreadyCounted) {
+          // Already counted server-side — no new coins, just correct the
+          // rarity/label the player sees.
+          showDiscoveryBanner(result, emoji, rarity, label, 0);
+          return;
+        }
+        // Update balance display immediately without a second fetch
+        gemBalance = (gemBalance || 0) + coins;
+        updateBalanceDisplay();
+        document.getElementById("coin-pill").classList.add("bump");
+        setTimeout(
+          () => document.getElementById("coin-pill").classList.remove("bump"),
+          350,
+        );
+        // Update the banner that's already visible with real rarity + coins
+        showDiscoveryBanner(result, emoji, rarity, label, coins);
+        floatCoins(x, y, coins, RARITY_COLORS[rarity]);
+        if (rarity >= 4) screenFlash(RARITY_COLORS[rarity]);
+        if (rarity === 5) launchConfetti();
+      } catch (_) { }
+    }
+
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  NODE CONNECTION CANVAS
+    //  Gold lines between every chip pair on the board, fading with distance.
+    //  Lines live-update as you drag. Each chip gets a coloured halo dot.
+    // ══════════════════════════════════════════════════════════════════════
+    // PERF FIX: the old version had TWO competing requestAnimationFrame
+    // loops fighting over the same canvas — an idle "pulse" rAF loop that
+    // called drawNodeLines(), and drawNodeLines() itself cancelling +
+    // re-scheduling its own rAF every single call (including every
+    // pointermove while dragging). That double-buffering delayed the
+    // drawn lines by an extra frame and caused visible stutter/lag behind
+    // the chip you were actually moving. It also read el.offsetWidth /
+    // el.offsetHeight for every chip on every frame, which forces a
+    // synchronous layout reflow (layout thrashing) once per chip per
+    // frame — the more chips on the board, the laggier it got.
+    //
+    // Fix: one single persistent rAF loop that draws synchronously every
+    // frame directly from live chip.x / chip.y (already updated
+    // synchronously on pointermove, so there's zero extra latency), and
+    // chip width/height are measured ONCE when a chip is created instead
+    // of every frame.
+    let nodeCtx = null,
+      pulsePhase = 0,
+      nodeLoopStarted = false;
+
+    function initNodeCanvas() {
+      const canvas = document.getElementById("node-canvas");
+      const ws = document.getElementById("workspace");
+      nodeCtx = canvas.getContext("2d");
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = ws.clientWidth * dpr;
+        canvas.height = ws.clientHeight * dpr;
+        canvas.style.width = ws.clientWidth + "px";
+        canvas.style.height = ws.clientHeight + "px";
+        nodeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      new ResizeObserver(resize).observe(ws);
+      if (!nodeLoopStarted) {
+        nodeLoopStarted = true;
+        requestAnimationFrame(nodeFrameLoop);
+      }
+    }
+
+    // Continuous game-loop style ticker — always running, always painting
+    // the latest positions. This is what makes the lines feel instant.
+    function nodeFrameLoop() {
+      pulsePhase += 0.02;
+      renderNodeCanvas();
+      requestAnimationFrame(nodeFrameLoop);
+    }
+
+    function chipCenter(chip) {
+      // Use the size cached at spawn time — avoids a forced layout
+      // reflow on every chip, every frame.
+      const w = chip.w || chip.el.offsetWidth || 110;
+      const h = chip.h || chip.el.offsetHeight || 32;
+      return { x: chip.x + w / 2, y: chip.y + h / 2 };
+    }
+
+    // Kept as an alias so existing call sites still work; it's now just a
+    // synchronous, immediate paint — no scheduling, no delay.
+    function drawNodeLines() {
+      renderNodeCanvas();
+    }
+
+    function renderNodeCanvas() {
+      if (!nodeCtx) return;
+      const ws = document.getElementById("workspace");
+      const ctx = nodeCtx;
+      const cw = ws.clientWidth,
+        chh = ws.clientHeight;
+      ctx.clearRect(0, 0, cw, chh);
+      const pulse = (Math.sin(pulsePhase) + 1) / 2; // 0..1
+      if (chips.length < 2) {
+        if (chips.length === 1) {
+          const c = chipCenter(chips[0]);
+          _drawDot(ctx, c, chips[0].rarity, pulse);
+        }
+        return;
+      }
+      for (let i = 0; i < chips.length; i++) {
+        for (let j = i + 1; j < chips.length; j++) {
+          const a = chipCenter(chips[i]);
+          const b = chipCenter(chips[j]);
+          const dist = Math.hypot(b.x - a.x, b.y - a.y);
+          // Fade: fully visible ≤120px, invisible ≥520px
+          const baseAlpha =
+            Math.max(0, Math.min(1, 1 - (dist - 120) / 400)) * 0.38;
+          if (baseAlpha < 0.01) continue;
+          const alpha = baseAlpha * (0.75 + pulse * 0.35);
+          const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+          grad.addColorStop(0, `rgba(201,162,93,${alpha * 0.7})`);
+          grad.addColorStop(0.5, `rgba(227,193,130,${alpha * 1.5})`);
+          grad.addColorStop(1, `rgba(201,162,93,${alpha * 0.7})`);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = dist < 140 ? 1.5 : 0.9;
+          ctx.globalAlpha = 1;
+          ctx.stroke();
+          // Midpoint node dot (only on closer pairs)
+          if (dist < 280) {
+            ctx.beginPath();
+            ctx.arc((a.x + b.x) / 2, (a.y + b.y) / 2, 2, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(227,193,130,${alpha * 2.2})`;
+            ctx.globalAlpha = 1;
+            ctx.fill();
+          }
+        }
+      }
+      // Chip halo dots on top
+      chips.forEach((chip) =>
+        _drawDot(ctx, chipCenter(chip), chip.rarity, pulse),
+      );
+    }
+
+    function _drawDot(ctx, c, rarity, pulse = 0.5) {
+      const rc = RARITY_COLORS[rarity] || "#8b93a3";
+      // Outer glow (breathes gently)
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 5 + pulse * 1.2, 0, Math.PI * 2);
+      ctx.fillStyle = rc + "33";
+      ctx.globalAlpha = 1;
+      ctx.fill();
+      // Inner dot
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 3, 0, Math.PI * 2);
+      ctx.fillStyle = rc;
+      ctx.globalAlpha = 0.75;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // ── Effects ────────────────────────────────────────────────────────────
+    function particleBurst(cx, cy, count, color) {
+      const ws = document.getElementById("workspace");
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        const angle = (i / count) * Math.PI * 2 + Math.random() * 0.4;
+        const dist = 28 + Math.random() * 52;
+        const dur = (0.5 + Math.random() * 0.35).toFixed(2) + "s";
+        const size = 4 + Math.random() * 5;
+        p.style.cssText = `left:${cx}px;top:${cy}px;width:${size}px;height:${size}px;background:${color};--tx:${(Math.cos(angle) * dist).toFixed(1)}px;--ty:${(Math.sin(angle) * dist).toFixed(1)}px;--dur:${dur}`;
+        ws.appendChild(p);
+        setTimeout(() => p.remove(), 900);
+      }
+    }
+    function ringBurst(cx, cy, color) {
+      const ws = document.getElementById("workspace");
+      const r = document.createElement("div");
+      r.className = "ring-burst";
+      r.style.cssText = `left:${cx}px;top:${cy}px;width:60px;height:60px;border:2px solid ${color};opacity:.8`;
+      ws.appendChild(r);
+      setTimeout(() => r.remove(), 700);
+    }
+    // Gold flash for instant memory recall
+    function goldFlash(cx, cy) {
+      const ws = document.getElementById("workspace");
+      particleBurst(cx, cy, 10, "#e3c182");
+      const f = document.createElement("div");
+      f.className = "gold-flash";
+      f.style.cssText = `left:${cx}px;top:${cy}px;width:70px;height:70px;border:2px solid rgba(227,193,130,.8);background:radial-gradient(circle,rgba(227,193,130,.15),transparent)`;
+      ws.appendChild(f);
+      setTimeout(() => f.remove(), 400);
+    }
+    function floatCoins(x, y, coins, color) {
+      const ws = document.getElementById("workspace");
+      const el = document.createElement("div");
+      el.className = "float-text";
+      el.style.cssText = `left:${x}px;top:${y - 10}px;color:${color}`;
+      el.textContent = `+${coins} 💎`;
+      ws.appendChild(el);
+      setTimeout(() => el.remove(), 1800);
+    }
+    function screenFlash(color) {
+      const fl = document.createElement("div");
+      fl.className = "screen-flash";
+      fl.style.background = color;
+      document.body.appendChild(fl);
+      setTimeout(() => fl.remove(), 700);
+    }
+    let confettiAnim = null;
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = [
+        "#e3c182",
+        "#b598e8",
+        "#6ca8e8",
+        "#34d399",
+        "#e5534b",
+        "#fff",
+      ];
+      const pts = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -10 - Math.random() * 30,
+        vx: (Math.random() - 0.5) * 3,
+        vy: 2 + Math.random() * 4,
+        size: 5 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        rotV: (Math.random() - 0.5) * 0.2,
+        alpha: 1,
+      }));
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        frame++;
+        let alive = 0;
+        for (const p of pts) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.rotV;
+          if (frame > 90) p.alpha -= 0.015;
+          if (p.alpha <= 0 || p.y > canvas.height + 20) continue;
+          alive++;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          ctx.restore();
+        }
+        if (alive > 0) confettiAnim = requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+    let discTimer = null;
+    function showDiscoveryBanner(name, emoji, rarity, label, coins) {
+      const b = document.getElementById("disc-banner");
+      b.className = `disc-banner disc-r${rarity}`;
+      document.getElementById("disc-emoji").textContent = emoji;
+      document.getElementById("disc-label").textContent =
+        (RARITY_STARS[rarity] || "") + " " + label;
+      document.getElementById("disc-name").textContent = name;
+      document.getElementById("disc-coins").textContent =
+        coins > 0 ? `+${coins} 💎` : "✨ Found!";
+      b.classList.add("show");
+      clearTimeout(discTimer);
+      discTimer = setTimeout(() => b.classList.remove("show"), 3400);
+    }
+    let toastTimer = null;
+    function showToast(msg, type = "") {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = "toast show" + (type ? " " + type : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+    }
+    function clearBoard() {
+      chips.forEach((c) => c.el.remove());
+      chips = [];
+      drawNodeLines();
+      updateHint();
+    }
+    function openLB() {
+      document.getElementById("lb-modal-overlay").classList.add("open");
+      document.getElementById("lb-content").innerHTML =
+        '<div class="lb-loading">Loading…</div>';
+      fetchLB();
+    }
+    function closeLB() {
+      document.getElementById("lb-modal-overlay").classList.remove("open");
+    }
+    async function fetchLB() {
+      try {
+        const resp = await fetch("/craft/leaderboard");
+        const data = await resp.json();
+        if (!data.ok) throw new Error("Failed");
+        renderLB(data.leaderboard);
+      } catch {
+        document.getElementById("lb-content").innerHTML =
+          '<div class="lb-empty">Could not load leaderboard.</div>';
+      }
+    }
+    function renderLB(rows) {
+      const me = (currentUser?.name || "").toLowerCase();
+      const rl = (r) =>
+        r === 1
+          ? '<span class="lb-rank r1">🥇</span>'
+          : r === 2
+            ? '<span class="lb-rank r2">🥈</span>'
+            : r === 3
+              ? '<span class="lb-rank r3">🥉</span>'
+              : `<span class="lb-rank">#${r}</span>`;
+      const rb = (r) =>
+        r
+          ? `<span class="rarity-badge rb${r}">${RARITY_LABELS[r] || ""}</span>`
+          : "";
+      if (!rows.length) {
+        document.getElementById("lb-content").innerHTML =
+          '<div class="lb-empty">No players yet!</div>';
+        return;
+      }
+      const myRank = rows.find((r) => r.username.toLowerCase() === me);
+      document.getElementById("lb-content").innerHTML = `
+    <div class="lb-row head"><div></div><div>Player</div><div style="text-align:right">Coins</div><div style="text-align:right">Found</div><div>Best Find</div></div>
+    ${rows.map((p) => `<div class="lb-row ${p.username.toLowerCase() === me ? "me" : ""}">${rl(p.rank)}<div class="lb-user">${esc(p.username)}</div><div class="lb-coins">${p.totalCoins.toLocaleString()}</div><div class="lb-elems">${p.totalElements}</div><div class="lb-best">${p.bestFind ? p.bestFind.emoji + " " + esc(p.bestFind.name) + rb(p.bestFind.rarity) : "—"}</div></div>`).join("")}
+    ${!myRank && currentUser ? `<div class="lb-you-row"><div style="font-size:.76rem;color:var(--text-muted);text-align:center">You're not on the board yet — discover some elements!</div></div>` : ""}`;
+    }
+    // ── Daily Quests Modal ──────────────────────────────────────────────────
+    async function openQuests() {
+      document.getElementById("quests-modal-overlay").classList.add("open");
+      const container = document.getElementById("quests-content");
+      container.innerHTML = '<div class="lb-loading">Loading Daily Quests…</div>';
+      try {
+        const uid = currentUser?.id || "";
+        const res = await fetch(`/craft/quests?user_id=${uid}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Failed to load");
+        
+        let html = "";
+        data.quests.forEach((q) => {
+          const unlocked = discovered.some((e) => e.name.toLowerCase() === q.name.toLowerCase());
+          const tierLabels = ["", "Tier 1: Apprentice", "Tier 2: Alchemist", "Tier 3: Master", "Tier 4: Grandmaster", "Tier 5: Mythic", "Tier 6: GODLIKE"];
+          const tierColors = ["", "#8b93a3", "#34d399", "#6ca8e8", "#b598e8", "#e3c182", "#a855f7"];
+          
+          html += `
+            <div style="background:var(--s2);border:1px solid var(--border2);border-radius:var(--r);padding:12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div>
+                <div style="font-size:0.68rem;font-weight:700;color:${tierColors[q.tier]};text-transform:uppercase;letter-spacing:0.06em;">${tierLabels[q.tier]}</div>
+                <div style="font-size:0.95rem;font-weight:700;margin:2px 0;">${q.emoji} ${esc(q.name)}</div>
+                <div style="font-size:0.75rem;color:var(--text-dim);">Target Bounty: <span style="color:var(--gold-bright);font-weight:700;">+${q.reward.toLocaleString()} 💎</span></div>
+              </div>
+              <div>
+                ${q.claimed
+                  ? '<span style="font-size:0.75rem;color:var(--green);font-weight:700;padding:6px 12px;background:rgba(52,211,153,0.1);border-radius:8px;">✓ CLAIMED</span>'
+                  : unlocked
+                    ? `<button class="header-btn" style="background:var(--gold-bright);color:#1a1305;font-weight:700;" onclick="claimQuest(${q.index})">Claim +${q.reward.toLocaleString()} 💎</button>`
+                    : '<span style="font-size:0.73rem;color:var(--text-muted);padding:5px 9px;background:var(--s3);border-radius:6px;">🔒 Undiscovered</span>'
+                }
+              </div>
+            </div>`;
+        });
+        container.innerHTML = html;
+      } catch (err) {
+        container.innerHTML = `<div class="lb-empty">Error: ${esc(err.message)}</div>`;
+      }
+    }
+    function closeQuests() {
+      document.getElementById("quests-modal-overlay").classList.remove("open");
+    }
+    async function claimQuest(idx) {
+      if (!currentUser) return;
+      try {
+        const res = await fetch("/craft/claim_quest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: currentUser.id, quest_index: idx }),
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showToast("⚠️ " + (data.error || "Claim failed"), "error");
+          return;
+        }
+        gemBalance = (gemBalance || 0) + data.reward;
+        updateBalanceDisplay();
+        showToast(`🎉 Claimed +${data.reward.toLocaleString()} 💎 Bounty!`, "cached");
+        launchConfetti();
+        openQuests();
+      } catch (err) {
+        showToast("⚠️ Claim error", "error");
+      }
+    }
+    document.getElementById("quests-modal-overlay").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("quests-modal-overlay")) closeQuests();
+    });
+
+    // ── Lore Book Modal ─────────────────────────────────────────────────────
+    let loreFilter = 0;
+    function openLore() {
+      document.getElementById("lore-modal-overlay").classList.add("open");
+      renderLore();
+    }
+    function closeLore() {
+      document.getElementById("lore-modal-overlay").classList.remove("open");
+    }
+    function filterLore(r) {
+      loreFilter = r;
+      renderLore();
+    }
+    function renderLore() {
+      const container = document.getElementById("lore-content");
+      const list = discovered.filter((e) => !loreFilter || (e.rarity || 1) === loreFilter);
+      if (!list.length) {
+        container.innerHTML = '<div class="lb-empty" style="grid-column:1/-1;">No elements unlocked in this category yet.</div>';
+        return;
+      }
+      container.innerHTML = list.map((e) => {
+        const r = e.rarity || 1;
+        const recipeLine = e.recipe
+          ? `<span style="color:var(--text);">${e.recipe[0].emoji} ${esc(e.recipe[0].name)}</span> <span style="color:var(--text-muted);">+</span> <span style="color:var(--text);">${e.recipe[1].emoji} ${esc(e.recipe[1].name)}</span>`
+          : (STARTER.some((s) => s.name.toLowerCase() === e.name.toLowerCase())
+              ? "🌱 Base Element"
+              : "Recipe not recorded");
+        return `
+          <div style="background:var(--s2);border:1px solid var(--border2);border-radius:var(--r);padding:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:1.4rem;">${e.emoji}</span>
+              <span class="rarity-badge rb${r}">${RARITY_LABELS[r] || ""}</span>
+            </div>
+            <div style="font-weight:700;font-size:0.9rem;color:var(--text);">${esc(e.name)}</div>
+            <div style="font-size:0.73rem;color:var(--text-dim);margin-top:4px;line-height:1.4;">${recipeLine}</div>
+          </div>`;
+      }).join("");
+    }
+    document.getElementById("lore-modal-overlay").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("lore-modal-overlay")) closeLore();
+    });
+
+    // ── Live Activity Feed ──────────────────────────────────────────────────
+    async function openActivity() {
+      document.getElementById("activity-modal-overlay").classList.add("open");
+      const container = document.getElementById("activity-content");
+      container.innerHTML = '<div class="lb-loading">Loading live feed…</div>';
+      try {
+        const res = await fetch("/craft/activity");
+        const data = await res.json();
+        if (!data.ok || !data.activity.length) {
+          container.innerHTML = '<div class="lb-empty">No rare discoveries logged yet!</div>';
+          return;
+        }
+        container.innerHTML = data.activity.map((item) => `
+          <div style="background:var(--s2);border:1px solid var(--border2);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-weight:700;font-size:0.88rem;">${item.emoji} ${esc(item.name)} <span class="rarity-badge rb${item.rarity}">${RARITY_LABELS[item.rarity] || ""}</span></div>
+              <div style="font-size:0.73rem;color:var(--text-dim);margin-top:2px;">Discovered by <strong>${esc(item.username)}</strong></div>
+            </div>
+            <div style="font-family:var(--mono);font-size:0.8rem;color:var(--gold-bright);font-weight:700;">+${item.coins.toLocaleString()} 💎</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = `<div class="lb-empty">Error loading feed</div>`;
+      }
+    }
+    function closeActivity() {
+      document.getElementById("activity-modal-overlay").classList.remove("open");
+    }
+    document.getElementById("activity-modal-overlay").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("activity-modal-overlay")) closeActivity();
+    });
+
+    // ── Personal Stats Modal ────────────────────────────────────────────────
+    async function openStats() {
+      document.getElementById("stats-modal-overlay").classList.add("open");
+      const container = document.getElementById("stats-content");
+      container.innerHTML = '<div class="lb-loading">Loading stats…</div>';
+      try {
+        const uid = currentUser?.id || "";
+        const uname = currentUser?.name || "";
+        const res = await fetch(`/craft/stats?user_id=${uid}&username=${encodeURIComponent(uname)}`);
+        const data = await res.json();
+        if (!data.ok || !data.stats) {
+          container.innerHTML = `
+            <div style="text-align:center;padding:20px;">
+              <div style="font-size:1.1rem;font-weight:700;margin-bottom:6px;">👤 ${esc(uname)}</div>
+              <div style="font-size:0.8rem;color:var(--text-dim);">Discovered Elements: <strong>${discovered.length}</strong></div>
+            </div>`;
+          return;
+        }
+        const s = data.stats;
+        const best = s.bestFind ? `${s.bestFind.emoji} ${esc(s.bestFind.name)} <span class="rarity-badge rb${s.bestFind.rarity}">${RARITY_LABELS[s.bestFind.rarity] || ""}</span>` : "None yet";
+        
+        container.innerHTML = `
+          <div style="background:var(--s2);border:1px solid var(--border2);border-radius:var(--r);padding:16px;">
+            <div style="font-size:1.1rem;font-weight:700;margin-bottom:12px;">👤 ${esc(s.username)}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+              <div style="background:var(--s3);padding:10px;border-radius:8px;">
+                <div style="font-size:0.68rem;color:var(--text-dim);text-transform:uppercase;">Total Earned</div>
+                <div style="font-size:1.1rem;font-weight:700;color:var(--gold-bright);font-family:var(--mono);">💎 ${s.totalCoins.toLocaleString()}</div>
+              </div>
+              <div style="background:var(--s3);padding:10px;border-radius:8px;">
+                <div style="font-size:0.68rem;color:var(--text-dim);text-transform:uppercase;">Elements Unlocked</div>
+                <div style="font-size:1.1rem;font-weight:700;color:var(--green);font-family:var(--mono);">${s.totalElements}</div>
+              </div>
+            </div>
+            <div style="font-size:0.8rem;color:var(--text-dim);margin-bottom:4px;">Best Discovery:</div>
+            <div style="font-size:0.9rem;margin-bottom:12px;">${best}</div>
+          </div>`;
+      } catch (err) {
+        container.innerHTML = `<div class="lb-empty">Error loading stats</div>`;
+      }
+    }
+    function closeStats() {
+      document.getElementById("stats-modal-overlay").classList.remove("open");
+    }
+    document.getElementById("stats-modal-overlay").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("stats-modal-overlay")) closeStats();
+    });
+
+    async function initBonus() {
+      try {
+        const res = await fetch("/craft/bonus");
+        const data = await res.json();
+        if (data.ok && data.elementA && data.elementB) {
+          const bp = document.getElementById("bonus-pill");
+          bp.style.display = "flex";
+          bp.textContent = `⚡ 3x Bonus: ${data.elementA} + ${data.elementB}`;
+        }
+      } catch (_) {}
+    }
+
+    function spawnStarters() {
+      setTimeout(() => {
+        const ws = document.getElementById("workspace");
+        const cx = ws.clientWidth / 2,
+          cy = ws.clientHeight / 2;
+        spawnChip("Water", "🌊", 1, cx - 160, cy - 25);
+        spawnChip("Fire", "🔥", 1, cx - 30, cy + 55);
+        spawnChip("Wind", "🌬️", 1, cx + 90, cy - 25);
+        spawnChip("Earth", "🌍", 1, cx + 25, cy - 105);
+        updateHint();
+      }, 80);
+    }
+    initAuth();
+    initBonus();
+  </script>
+</body>
+
+</html>

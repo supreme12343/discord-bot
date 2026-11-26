@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCM Exchange — Universal Trading Floor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090c12;
+      --s1: #0f1420;
+      --s2: #161c2c;
+      --s3: #1f273d;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-bright: rgba(227, 193, 130, 0.35);
+      --accent: #e3c182;
+      --accent-glow: rgba(227, 193, 130, 0.25);
+      --green: #34d399;
+      --green-glow: rgba(52, 211, 153, 0.2);
+      --red: #f87171;
+      --red-glow: rgba(248, 113, 113, 0.2);
+      --blue: #38bdf8;
+      --purple: #a855f7;
+      --text: #f3f4f6;
+      --text-dim: #9ca3af;
+      --font: 'Outfit', sans-serif;
+      --display: 'Fraunces', serif;
+      --mono: 'JetBrains Mono', monospace;
+      --r: 12px;
+      --r2: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+
+    header {
+      background: var(--s1);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 1.25rem; font-weight: 700; color: var(--text); font-family: var(--display); cursor: pointer; }
+    .brand span { color: var(--accent); font-style: italic; }
+    .brand-badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 20px; background: rgba(227, 193, 130, 0.15); border: 1px solid var(--border-bright); color: var(--accent); font-weight: 700; text-transform: uppercase; }
+
+    .header-right { display: flex; align-items: center; gap: 14px; }
+    .balance-pill { background: var(--s2); border: 1px solid var(--border); padding: 7px 14px; border-radius: 20px; font-size: 0.88rem; font-weight: 700; color: var(--accent); font-family: var(--mono); }
+    .btn { background: var(--s2); border: 1px solid var(--border); color: var(--text); padding: 8px 16px; border-radius: var(--r); font-size: 0.88rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease; text-decoration: none; }
+    .btn:hover { background: var(--s3); border-color: var(--accent); transform: translateY(-1px); }
+    .btn-accent { background: linear-gradient(135deg, #e3c182, #c9a25d); color: #1a1305; border: none; font-weight: 800; }
+    .btn-accent:hover { filter: brightness(1.1); box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-green { background: linear-gradient(135deg, #34d399, #10b981); color: #062419; border: none; font-weight: 800; }
+    .btn-green:hover { filter: brightness(1.1); box-shadow: 0 4px 15px var(--green-glow); }
+    .btn-danger { background: rgba(248, 113, 113, 0.15); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.3); }
+
+    .app-container { max-width: 1440px; width: 100%; margin: 0 auto; padding: 28px 24px; display: flex; flex-direction: column; gap: 24px; }
+
+    /* Top Nav Tabs */
+    .view-switcher { display: flex; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+    .view-tab { background: var(--s1); border: 1px solid var(--border); color: var(--text-dim); padding: 10px 20px; border-radius: var(--r); font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+    .view-tab:hover { color: var(--text); border-color: var(--accent); }
+    .view-tab.active { background: var(--accent); color: #1a1305; border-color: transparent; }
+
+    /* BROWSE VIEW */
+    .browse-hero { background: linear-gradient(160deg, var(--s1), var(--s2)); border: 1px solid var(--border); border-radius: var(--r2); padding: 26px 30px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .browse-title { font-size: 1.5rem; font-weight: 800; font-family: var(--display); color: #fff; }
+    .browse-sub { font-size: 0.88rem; color: var(--text-dim); margin-top: 4px; }
+    
+    .traders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-top: 8px; }
+    .trader-card {
+      background: var(--s1);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: all 0.2s ease;
+    }
+    .trader-card:hover { border-color: var(--border-bright); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.4); }
+    .tc-head { display: flex; justify-content: space-between; align-items: center; }
+    .tc-user { display: flex; align-items: center; gap: 12px; }
+    .tc-avatar { width: 44px; height: 44px; border-radius: 12px; background: var(--s3); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+    .tc-name { font-weight: 800; font-size: 1.05rem; }
+    .tc-worth { font-family: var(--mono); font-size: 0.85rem; color: var(--accent); font-weight: 700; }
+    
+    .tc-assets-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tc-asset-pill { font-size: 0.72rem; padding: 4px 9px; border-radius: 6px; background: var(--s2); border: 1px solid var(--border); font-family: var(--mono); font-weight: 600; }
+
+    .tc-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .tc-actions .btn { flex: 1; justify-content: center; }
+
+    /* INVENTORY INSPECT MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(5, 7, 12, 0.85); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+    .modal-box { background: var(--s1); border: 1px solid var(--border-bright); border-radius: var(--r2); max-width: 800px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.6); overflow: hidden; }
+    .modal-head { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-body { padding: 20px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+    .inv-category-title { font-size: 0.95rem; font-weight: 800; color: var(--accent); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .inv-items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+    .inv-item-card { background: var(--s2); border: 1px solid var(--border); border-radius: var(--r); padding: 12px; display: flex; gap: 10px; align-items: center; }
+    .inv-item-img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: var(--s3); }
+    .inv-item-title { font-size: 0.85rem; font-weight: 700; }
+    .inv-item-sub { font-size: 0.72rem; color: var(--text-dim); font-family: var(--mono); }
+
+    /* ACTIVE SESSION / CHAT VIEW */
+    .session-view { display: none; flex-direction: column; gap: 20px; }
+    .session-banner { background: var(--s1); border: 1px solid var(--border); border-radius: var(--r2); padding: 20px 26px; display: flex; justify-content: space-between; align-items: center; }
+    
+    .trade-split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .trade-tray-card { background: var(--s1); border: 1px solid var(--border); border-radius: var(--r2); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .tray-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .offer-items-container { min-height: 180px; display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; }
+    .offer-pill { background: var(--s2); border: 1px solid var(--border); border-radius: var(--r); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* In-Trade Chat */
+    .chat-box { background: var(--s1); border: 1px solid var(--border); border-radius: var(--r2); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .chat-messages { height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 6px; }
+    .chat-msg { background: var(--s2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; line-height: 1.4; }
+    .chat-msg-head { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-dim); margin-bottom: 2px; }
+    .chat-input-bar { display: flex; gap: 8px; }
+    .chat-input { flex: 1; background: var(--s2); border: 1px solid var(--border); border-radius: var(--r); padding: 10px 14px; color: var(--text); font-size: 0.88rem; outline: none; }
+    .chat-input:focus { border-color: var(--accent); }
+
+    #toast { position: fixed; bottom: 24px; right: 24px; background: var(--s1); border: 1px solid var(--accent); color: var(--text); padding: 12px 20px; border-radius: var(--r); box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: none; z-index: 1100; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand" onclick="window.location.href='/hub'">
+      PCM <span>Trade Floor</span>
+      <span class="brand-badge">UNIVERSAL P2P</span>
+    </div>
+    <div class="header-right">
+      <div class="balance-pill" id="user-gems-pill">0 💎</div>
+      <a href="/season" class="btn">🏆 Season Pass</a>
+      <a href="/hub" class="btn">🏠 Hub</a>
+    </div>
+  </header>
+
+  <div class="app-container">
+
+    <!-- Top View Switcher -->
+    <div class="view-switcher">
+      <button class="view-tab active" id="tab-btn-browse" onclick="showBrowseView()">👥 Browse Traders</button>
+      <button class="view-tab" id="tab-btn-session" onclick="showSessionView()">🤝 Active Trade Room</button>
+      <button class="view-tab" id="tab-btn-history" onclick="showHistoryView()">📜 Trade History</button>
+    </div>
+
+    <!-- 1. BROWSE TRADERS VIEW -->
+    <div id="view-browse">
+      <div class="browse-hero">
+        <div>
+          <div class="browse-title">Server Trade Directory</div>
+          <div class="browse-sub">Browse players holding meme stocks, vehicles, and cosmetics. Inspect their tradable inventory or propose a direct swap!</div>
+        </div>
+        <button class="btn btn-accent" onclick="loadBrowseTraders()">🔄 Refresh Directory</button>
+      </div>
+
+      <div class="traders-grid" id="traders-list-grid">
+        <div style="color:var(--text-dim);font-size:0.85rem;">Scanning server players for tradable assets...</div>
+      </div>
+    </div>
+
+    <!-- 2. ACTIVE SESSION / CHAT ROOM VIEW -->
+    <div id="view-session" class="session-view">
+      <div class="session-banner" id="session-banner">
+        <div>
+          <div style="font-size:1.15rem;font-weight:800;" id="room-trade-title">Active Trade Negotiation</div>
+          <div style="display:flex;gap:12px;align-items:center;margin-top:4px;">
+            <span style="font-size:0.75rem;color:var(--text-dim);font-family:var(--mono);" id="room-trade-id">ID: —</span>
+            <span style="font-size:0.75rem;color:var(--accent);font-family:var(--mono);" id="room-expiry-timer">⏳ Expires in: 24h</span>
+            <span id="room-fairness-pill" style="font-size:0.72rem;padding:2px 8px;border-radius:12px;background:var(--s3);border:1px solid var(--border);">⚖️ Calculating...</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-danger" onclick="cancelCurrentTrade()">Cancel Trade</button>
+          <button class="btn btn-accent" id="room-lock-btn" onclick="toggleLockCurrentTrade()">🔒 Lock Offer</button>
+          <button class="btn btn-green" id="room-accept-btn" onclick="startAntiScamAccept()" disabled style="opacity:0.4;">✅ Accept</button>
+        </div>
+      </div>
+
+      <div class="trade-split-grid">
+        <div class="trade-tray-card">
+          <div class="tray-header">
+            <div style="font-weight:800;">📦 Your Offer</div>
+            <div style="font-size:0.8rem;color:var(--accent);" id="tray-your-worth">0 💎</div>
+          </div>
+          <div class="offer-items-container" id="session-your-offer"></div>
+          <button class="btn btn-accent" style="margin-top:10px;width:100%;justify-content:center;" onclick="openItemPicker()">➕ Add Items to Offer</button>
+        </div>
+
+        <div class="trade-tray-card">
+          <div class="tray-header">
+            <div style="font-weight:800;">🎁 Partner's Offer</div>
+            <div style="font-size:0.8rem;color:var(--accent);" id="tray-partner-worth">0 💎</div>
+          </div>
+          <div class="offer-items-container" id="session-partner-offer"></div>
+          <button class="btn btn-accent" style="margin-top:10px;width:100%;justify-content:center;" onclick="openItemPicker('partner')">🎁 Request Items from Partner</button>
+        </div>
+      </div>
+
+      <!-- Item Picker Panel (collapsed by default) -->
+      <div id="item-picker-panel" style="display:none;background:var(--s1);border:1px solid var(--border-bright);border-radius:var(--r2);padding:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div style="font-weight:800;font-size:1rem;">🎒 Select Items to Add to Your Offer</div>
+          <button class="btn" style="padding:4px 10px;" onclick="closeItemPicker()">✕ Close</button>
+        </div>
+
+        <!-- Gems row -->
+        <div style="background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;">
+          <div style="font-weight:700;margin-bottom:8px;">💎 Gems</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="number" id="offer-gems-input" min="0" placeholder="Amount to offer..." style="flex:1;background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:8px 12px;color:var(--text);font-size:0.88rem;outline:none;" />
+            <button class="btn btn-accent" onclick="addGemsToOffer()">Add Gems</button>
+          </div>
+          <div style="font-size:0.75rem;color:var(--text-dim);margin-top:6px;">Your balance: <span id="picker-my-balance">—</span></div>
+        </div>
+
+        <!-- Stocks -->
+        <div id="picker-stocks-section" style="background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;display:none;">
+          <div style="font-weight:700;margin-bottom:10px;">📈 Meme Stocks</div>
+          <div id="picker-stocks-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <!-- Vehicles -->
+        <div id="picker-vehicles-section" style="background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;display:none;">
+          <div style="font-weight:700;margin-bottom:10px;">🏎️ Garage Vehicles</div>
+          <div id="picker-vehicles-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <!-- Cosmetics -->
+        <div id="picker-cosmetics-section" style="background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:14px;display:none;">
+          <div style="font-weight:700;margin-bottom:10px;">👑 Cosmetics</div>
+          <div id="picker-cosmetics-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+
+      <!-- In-Trade Chat Room -->
+      <div class="chat-box">
+        <div style="font-weight:700;font-size:0.95rem;display:flex;justify-content:space-between;">
+          <span>💬 Negotiation Chat</span>
+          <span style="font-size:0.75rem;color:var(--text-dim);">Messages are sent directly to the partner's Discord DM if they're away</span>
+        </div>
+        <div class="chat-messages" id="trade-chat-messages">
+          <div style="color:var(--text-dim);font-size:0.8rem;">No messages in this negotiation yet.</div>
+        </div>
+        <div class="chat-input-bar">
+          <input type="text" id="chat-msg-input" class="chat-input" placeholder="Type a message (e.g. 'Add 5,000 gems and deal', 'Swap car')..." onkeydown="if(event.key==='Enter') sendTradeMessage()" />
+          <button class="btn btn-accent" onclick="sendTradeMessage()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. TRADE HISTORY VIEW -->
+    <div id="view-history" style="display:none;flex-direction:column;gap:16px;">
+      <div class="browse-hero">
+        <div class="browse-title">Completed Trade Ledger</div>
+        <div class="browse-sub">Transparent public record of atomic swaps executed on the server.</div>
+      </div>
+      <div id="history-ledger-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+
+  </div>
+
+  <!-- INVENTORY INSPECTOR MODAL -->
+  <div class="modal-overlay" id="inspect-modal" onclick="closeInspectModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div style="font-weight:800;font-size:1.1rem;" id="inspect-player-title">Player Inventory</div>
+        <button class="btn" style="padding:4px 10px;" onclick="closeInspectModal()">✕</button>
+      </div>
+      <div class="modal-body" id="inspect-modal-content">
+        <div>Loading inventory...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRADE PROPOSAL MODAL (Side-by-Side Offer + Wants + Fairness Bar) -->
+  <div class="modal-overlay" id="proposal-modal" onclick="closeProposalModal(event)">
+    <div class="modal-box" style="max-width:960px;" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <div style="font-weight:800;font-size:1.15rem;" id="proposal-modal-title">🤝 Propose Trade</div>
+          <div style="font-size:0.75rem;color:var(--text-dim);">Select what you offer and what you request in return. Both parties receive a Discord DM!</div>
+        </div>
+        <button class="btn" style="padding:4px 10px;" onclick="closeProposalModal()">✕</button>
+      </div>
+
+      <div class="modal-body" style="gap:20px;">
+        <!-- Two Column Selector Grid -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+          <!-- Left: Your Offer -->
+          <div style="background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;">
+            <div style="font-weight:800;font-size:0.95rem;color:var(--accent);display:flex;justify-content:space-between;align-items:center;">
+              <span>📦 What You Offer</span>
+              <span style="font-size:0.75rem;font-family:var(--mono);" id="prop-your-worth">0 💎</span>
+            </div>
+            
+            <!-- Your Gems -->
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <label style="font-size:0.75rem;color:var(--text-dim);font-weight:700;">💎 GEMS TO OFFER</label>
+                <span style="font-size:0.75rem;color:var(--accent);font-weight:700;">Available: <span id="prop-available-gems">0</span> 💎</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input type="number" id="prop-your-gems" min="0" value="0" oninput="calcProposalFairness()" style="flex:1;background:var(--s1);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-size:0.85rem;outline:none;" />
+                <button class="btn" style="padding:4px 10px;font-size:0.75rem;" onclick="fillPropMaxGems()">Max</button>
+              </div>
+            </div>
+
+            <!-- Your Stocks -->
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label style="font-size:0.75rem;color:var(--text-dim);font-weight:700;">📈 YOUR MEME STOCKS</label>
+              <div id="prop-your-stocks-list" style="display:flex;flex-direction:column;gap:6px;max-height:140px;overflow-y:auto;"></div>
+            </div>
+
+            <!-- Your Vehicles -->
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label style="font-size:0.75rem;color:var(--text-dim);font-weight:700;">🏎️ YOUR VEHICLES</label>
+              <div id="prop-your-vehicles-list" style="display:flex;flex-direction:column;gap:6px;max-height:120px;overflow-y:auto;"></div>
+            </div>
+
+            <!-- Your Cosmetics -->
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label style="font-size:0.75rem;color:var(--text-dim);font-weight:700;">👑 YOUR COSMETICS</label>
+              <div id="prop-your-cosmetics-list" style="display:flex;flex-direction:column;gap:6px;max-height:120px;overflow-y:auto;"></div>
+            </div>
+          </div>
+
+          <!-- Right: What You Want from Partner -->
+          <div style="background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px;">
+              <div style="font-weight:800;color:var(--accent);">🎁 What You Want</div>
+              <span style="font-size:0.75rem;font-family:var(--mono);" id="prop-their-worth">0 💎</span>
+            </div>
+
+            <!-- Their Gems -->
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <label style="font-size:0.75rem;color:var(--text-dim);font-weight:700;">💎 GEMS TO REQUEST</label>
+                <span style="font-size:0.75rem;color:var(--accent);font-weight:700;">Partner Has: <span id="prop-partner-available-gems">0</span> 💎</span>
+              </div>
+              <input type="number" id="prop-their-gems" min="0" value="0" oninput="calcProposalFairness()" style="background:var(--s1);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-size:0.85rem;outline:none;" />
+            </div>
+
+            <!-- Their Stocks -->
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label style="font-size:0.75rem;color:var(--text-dim);font-weight:700;">📈 PARTNER'S STOCKS</label>
+              <div id="prop-their-stocks-list" style="display:flex;flex-direction:column;gap:6px;max-height:140px;overflow-y:auto;"></div>
+            </div>
+
+            <!-- Their Vehicles -->
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label style="font-size:0.75rem;color:var(--text-dim);font-weight:700;">🏎️ PARTNER'S VEHICLES</label>
+              <div id="prop-their-vehicles-list" style="display:flex;flex-direction:column;gap:6px;max-height:120px;overflow-y:auto;"></div>
+            </div>
+
+            <!-- Their Cosmetics -->
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label style="font-size:0.75rem;color:var(--text-dim);font-weight:700;">👑 PARTNER'S COSMETICS</label>
+              <div id="prop-their-cosmetics-list" style="display:flex;flex-direction:column;gap:6px;max-height:120px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fairness Estimator Bar -->
+        <div style="background:var(--s3);border:1px solid var(--border-bright);border-radius:var(--r);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:0.75rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;">⚖️ Trade Fairness Estimator</div>
+            <div style="font-size:0.95rem;font-weight:800;margin-top:2px;" id="prop-fairness-label">Balanced Trade</div>
+          </div>
+          <div style="font-family:var(--mono);font-size:0.85rem;" id="prop-fairness-ratio">1.0x Ratio</div>
+        </div>
+
+        <!-- Submit Proposal Button -->
+        <button class="btn btn-accent" style="width:100%;padding:14px;font-size:1rem;font-weight:800;justify-content:center;" onclick="submitTradeProposal()">
+          🚀 Send Trade Proposal &amp; Notify Discord DMs
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANTI-SCAM 5-SECOND COUNTDOWN MODAL -->
+  <div class="modal-overlay" id="antiscam-modal" style="z-index:2000;">
+    <div class="modal-box" style="max-width:520px;text-align:center;padding:34px 28px;gap:18px;">
+      <div style="font-size:3rem;">🛡️</div>
+      <div style="font-size:1.4rem;font-weight:800;color:var(--gold-bright);">Anti-Scam Final Review</div>
+      <div style="font-size:0.88rem;color:var(--text-dim);line-height:1.5;">
+        Double check all items in both trade trays! Once executed, this atomic asset transfer <strong style="color:#fff;">cannot be undone</strong>.
+      </div>
+      
+      <div style="font-size:3.5rem;font-family:var(--mono);font-weight:900;color:var(--accent);" id="antiscam-countdown-number">5</div>
+      <div style="width:100%;height:6px;background:var(--s3);border-radius:3px;overflow:hidden;">
+        <div id="antiscam-progress-bar" style="width:100%;height:100%;background:var(--green);transition:width 1s linear;"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:10px;">
+        <button class="btn btn-danger" style="flex:1;padding:12px;font-weight:800;justify-content:center;" onclick="cancelAntiScam()">❌ ABORT / CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    let _currentUserId = "823861966664892417";
+    let _activeTrade = null;
+
+    function getAuthHeaders() {
+      const headers = { 'Content-Type': 'application/json' };
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlUid = urlParams.get('user_id') || urlParams.get('uid');
+        if (urlUid) {
+          _currentUserId = String(urlUid);
+          localStorage.setItem('pcm_session_v1', JSON.stringify({ user_id: urlUid }));
+        } else {
+          let s = localStorage.getItem('pcm_session_v1') || localStorage.getItem('pcm_session');
+          if (s) {
+            const parsed = JSON.parse(s);
+            _currentUserId = String(parsed.user_id || parsed.id || _currentUserId);
+          }
+        }
+      } catch {}
+      headers['x-user-id'] = _currentUserId;
+      return headers;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3000);
+    }
+
+    let _currentUserBalance = 0;
+
+    async function loadUserBalance() {
+      try {
+        getAuthHeaders();
+        if (!_currentUserId) return;
+        const res = await fetch(`/trade/inventory/full/${_currentUserId}`, { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.ok && data.inventory) {
+          _currentUserBalance = Number(data.inventory.gems || 0);
+          const pill = document.getElementById('user-gems-pill');
+          if (pill) pill.textContent = `${_currentUserBalance.toLocaleString()} 💎`;
+          
+          const pickerBal = document.getElementById('picker-my-balance');
+          if (pickerBal) pickerBal.textContent = `${_currentUserBalance.toLocaleString()} 💎 available`;
+
+          const propGemsAvail = document.getElementById('prop-available-gems');
+          if (propGemsAvail) propGemsAvail.textContent = `${_currentUserBalance.toLocaleString()}`;
+        }
+      } catch (_) {}
+    }
+
+    function showBrowseView() {
+      document.getElementById('view-browse').style.display = 'block';
+      document.getElementById('view-session').style.display = 'none';
+      document.getElementById('view-history').style.display = 'none';
+      document.querySelectorAll('.view-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-btn-browse').classList.add('active');
+      loadUserBalance();
+      loadBrowseTraders();
+    }
+
+    function showSessionView() {
+      document.getElementById('view-browse').style.display = 'none';
+      document.getElementById('view-session').style.display = 'flex';
+      document.getElementById('view-history').style.display = 'none';
+      document.querySelectorAll('.view-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-btn-session').classList.add('active');
+      loadUserBalance();
+      loadActiveTrade();
+    }
+
+    function showHistoryView() {
+      document.getElementById('view-browse').style.display = 'none';
+      document.getElementById('view-session').style.display = 'none';
+      document.getElementById('view-history').style.display = 'flex';
+      document.querySelectorAll('.view-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-btn-history').classList.add('active');
+      loadUserBalance();
+      loadTradeHistory();
+    }
+
+    async function loadBrowseTraders() {
+      try {
+        const res = await fetch('/trade/browse', { headers: getAuthHeaders() });
+        const data = await res.json();
+        const grid = document.getElementById('traders-list-grid');
+
+        if (data.ok && Array.isArray(data.traders)) {
+          grid.innerHTML = data.traders.map(t => `
+            <div class="trader-card">
+              <div class="tc-head">
+                <div class="tc-user">
+                  <div class="tc-avatar">👤</div>
+                  <div>
+                    <div class="tc-name">${escHtml(t.username)} ${t.is_you ? '<span style="font-size:0.7rem;color:var(--green);">(You)</span>' : ''}</div>
+                    <div style="font-size:0.72rem;color:var(--text-dim);font-family:var(--mono);">ID: ${t.user_id}</div>
+                  </div>
+                </div>
+                <div class="tc-worth">${Number(t.est_net_worth).toLocaleString()} 💎</div>
+              </div>
+
+              <div class="tc-assets-strip">
+                <span class="tc-asset-pill">💎 ${Number(t.gems).toLocaleString()}</span>
+                <span class="tc-asset-pill">📈 ${t.stock_shares} Shares</span>
+                <span class="tc-asset-pill">🏎️ ${t.vehicle_count} Cars</span>
+                <span class="tc-asset-pill">👑 ${t.cosmetic_count} Cosmetics</span>
+              </div>
+
+              <div class="tc-actions">
+                <button class="btn" onclick="inspectTraderInventory('${t.user_id}', '${escHtml(t.username)}')">👁️ Inspect</button>
+                ${!t.is_you ? `<button class="btn btn-accent" onclick="openProposalModal('${t.user_id}', '${escHtml(t.username)}')">🤝 Propose Trade</button>` : ''}
+              </div>
+            </div>
+          `).join('');
+        }
+      } catch (err) {
+        console.error("Browse failed:", err);
+      }
+    }
+
+    async function inspectTraderInventory(uid, username) {
+      const modal = document.getElementById('inspect-modal');
+      const content = document.getElementById('inspect-modal-content');
+      document.getElementById('inspect-player-title').textContent = `${username}'s Tradable Inventory`;
+      modal.style.display = 'flex';
+      content.innerHTML = '<div>Loading inventory details...</div>';
+
+      try {
+        const res = await fetch(`/trade/inventory/full/${uid}`, { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.ok && data.inventory) {
+          const inv = data.inventory;
+          let html = '';
+
+          // 1. Gems
+          html += `
+            <div>
+              <div class="inv-category-title">💎 Liquid Balance</div>
+              <div style="font-family:var(--mono);font-size:1.1rem;color:var(--accent);font-weight:700;">${Number(inv.gems || 0).toLocaleString()} Gems</div>
+            </div>
+          `;
+
+          // 2. Stocks
+          if (inv.stocks && inv.stocks.length) {
+            html += `
+              <div>
+                <div class="inv-category-title">📈 Meme Stock Portfolio</div>
+                <div class="inv-items-grid">
+                  ${inv.stocks.map(s => `
+                    <div class="inv-item-card">
+                      <span style="font-size:1.5rem;">${s.emoji || '📈'}</span>
+                      <div>
+                        <div class="inv-item-title">${s.symbol} (${s.shares.toLocaleString()} shares)</div>
+                        <div class="inv-item-sub">Val: ${s.total_value.toLocaleString()} 💎</div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }
+
+          // 3. Vehicles
+          if (inv.vehicles && inv.vehicles.length) {
+            html += `
+              <div>
+                <div class="inv-category-title">🏎️ Garage Vehicles (Permanent)</div>
+                <div class="inv-items-grid">
+                  ${inv.vehicles.map(v => `
+                    <div class="inv-item-card">
+                      <span style="font-size:1.5rem;">🚗</span>
+                      <div>
+                        <div class="inv-item-title">${escHtml(v.custom_name || v.asset_key)}</div>
+                        <div class="inv-item-sub">${v.is_seasonal ? '🌟 Limited Seasonal' : 'Standard'}</div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }
+
+          // 4. Cosmetics (stackable duplicates!)
+          if (inv.cosmetics && inv.cosmetics.length) {
+            html += `
+              <div>
+                <div class="inv-category-title">👑 Cosmetics &amp; Auras</div>
+                <div class="inv-items-grid">
+                  ${inv.cosmetics.map(c => `
+                    <div class="inv-item-card">
+                      <img class="inv-item-img" src="${c.image_url || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500'}" />
+                      <div>
+                        <div class="inv-item-title">${escHtml(c.name)} ${c.quantity > 1 ? `<span style="color:var(--accent);">x${c.quantity}</span>` : ''}</div>
+                        <div class="inv-item-sub">${c.rarity || 'Rare'}</div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }
+
+          content.innerHTML = html || '<div style="color:var(--text-dim);">This player holds no assets.</div>';
+        }
+      } catch (_) {
+        content.innerHTML = '<div style="color:var(--red);">Failed to load inventory.</div>';
+      }
+    }
+
+    function closeInspectModal() {
+      document.getElementById('inspect-modal').style.display = 'none';
+    }
+
+    // ── Item Picker (Add items to offer OR request items from partner) ─────────
+    let _myPickerInventory = null;
+    let _partnerPickerInventory = null;
+    let _pickerSide = 'self'; // 'self' | 'partner'
+
+    async function openItemPicker(side = 'self') {
+      if (!_activeTrade) return;
+      _pickerSide = side;
+
+      const panel = document.getElementById('item-picker-panel');
+      panel.style.display = 'block';
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      const isSender = _activeTrade.sender_id === _currentUserId;
+      const partnerId = isSender ? _activeTrade.receiver_id : _activeTrade.sender_id;
+      const partnerName = isSender ? (_activeTrade.receiver_username || 'Partner') : (_activeTrade.sender_username || 'Partner');
+
+      // Update Panel Header Title
+      const titleElem = panel.querySelector('div > div:first-child');
+      if (titleElem) {
+        titleElem.textContent = side === 'partner' 
+          ? `🎁 Select Items to Request from ${partnerName}` 
+          : `🎒 Select Items to Add to Your Offer`;
+      }
+
+      const targetUid = side === 'partner' ? partnerId : _currentUserId;
+      let inv = side === 'partner' ? _partnerPickerInventory : _myPickerInventory;
+
+      if (!inv) {
+        try {
+          const res = await fetch(`/trade/inventory/full/${targetUid}`, { headers: getAuthHeaders() });
+          const data = await res.json();
+          if (data.ok) {
+            inv = data.inventory;
+            if (side === 'partner') _partnerPickerInventory = inv;
+            else _myPickerInventory = inv;
+          }
+        } catch (_) {}
+      }
+
+      if (!inv) return;
+
+      const btnAction = side === 'partner' ? 'Request' : 'Add';
+
+      // Gems
+      document.getElementById('picker-my-balance').textContent = `${Number(inv.gems || 0).toLocaleString()} 💎 available`;
+      const gemBtn = panel.querySelector('button[onclick="addGemsToOffer()"]');
+      if (gemBtn) gemBtn.textContent = `${btnAction} Gems`;
+
+      // Stocks
+      const stocksSec = document.getElementById('picker-stocks-section');
+      if (inv.stocks && inv.stocks.length) {
+        stocksSec.style.display = 'block';
+        document.getElementById('picker-stocks-list').innerHTML = inv.stocks.map(s => `
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:10px 14px;">
+            <div>
+              <div style="font-weight:700;">${escHtml(s.symbol)} <span style="color:var(--text-dim);font-size:0.78rem;">${s.shares.toLocaleString()} shares</span></div>
+              <div style="font-size:0.72rem;color:var(--text-dim);">Val: ${s.total_value.toLocaleString()} 💎</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="number" id="offer-stock-qty-${s.symbol}" min="1" max="${s.shares}" value="1" style="width:70px;background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-size:0.8rem;outline:none;" />
+              <button class="btn btn-accent" style="padding:5px 10px;font-size:0.78rem;" onclick="addStockToOffer('${escHtml(s.symbol)}')">${btnAction}</button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        stocksSec.style.display = 'none';
+      }
+
+      // Vehicles
+      const vehiclesSec = document.getElementById('picker-vehicles-section');
+      if (inv.vehicles && inv.vehicles.length) {
+        vehiclesSec.style.display = 'block';
+        document.getElementById('picker-vehicles-list').innerHTML = inv.vehicles.map((v, i) => {
+          const vKey = typeof v === 'object' ? (v.asset_key || v.custom_name) : v;
+          const vName = typeof v === 'object' ? (v.custom_name || v.name || v.asset_key) : v;
+          const isSeasonal = typeof v === 'object' && v.is_seasonal;
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:10px 14px;">
+              <div>
+                <div style="font-weight:700;">🏎️ ${escHtml(vName)}</div>
+                <div style="font-size:0.72rem;color:${isSeasonal ? 'var(--accent)' : 'var(--text-dim)'};">${isSeasonal ? '🌟 Limited Seasonal' : 'Standard Vehicle'}</div>
+              </div>
+              <button class="btn btn-accent" style="padding:5px 10px;font-size:0.78rem;" onclick="addVehicleToOffer('${escHtml(vKey)}')">${btnAction}</button>
+            </div>
+          `;
+        }).join('');
+      } else {
+        vehiclesSec.style.display = 'none';
+      }
+
+      // Cosmetics (supports duplicates/quantities)
+      const cosmeticsSec = document.getElementById('picker-cosmetics-section');
+      if (inv.cosmetics && inv.cosmetics.length) {
+        cosmeticsSec.style.display = 'block';
+        document.getElementById('picker-cosmetics-list').innerHTML = inv.cosmetics.map(c => `
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:10px 14px;">
+            <div>
+              <div style="font-weight:700;">${escHtml(c.name || c.item_id)}</div>
+              <div style="font-size:0.72rem;color:var(--text-dim);">Available: x${c.quantity || 1} · ${c.rarity || 'Rare'}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="number" id="offer-cosm-qty-${escHtml(c.item_id)}" min="1" max="${c.quantity || 1}" value="1" style="width:60px;background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-size:0.8rem;outline:none;" />
+              <button class="btn btn-accent" style="padding:5px 10px;font-size:0.78rem;" onclick="addCosmeticToOffer('${escHtml(c.item_id)}')">${btnAction}</button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        cosmeticsSec.style.display = 'none';
+      }
+    }
+
+    function closeItemPicker() {
+      document.getElementById('item-picker-panel').style.display = 'none';
+    }
+
+    async function addGemsToOffer() {
+      if (!_activeTrade) return;
+      const gems = parseInt(document.getElementById('offer-gems-input').value) || 0;
+      if (gems <= 0) { showToast('⚠️ Enter a valid gem amount'); return; }
+      const isSender = _activeTrade.sender_id === _currentUserId;
+      const targetSide = _pickerSide; // 'self' or 'partner'
+      const editPartner = targetSide === 'partner';
+      const currentOffer = editPartner 
+        ? (isSender ? _activeTrade.receiver_offer : _activeTrade.sender_offer)
+        : (isSender ? _activeTrade.sender_offer : _activeTrade.receiver_offer);
+
+      await submitOfferUpdate({ ...currentOffer, gems: (currentOffer.gems || 0) + gems }, targetSide);
+      showToast(editPartner ? `🎁 Requested ${gems.toLocaleString()} Gems from partner!` : `✅ Added ${gems.toLocaleString()} Gems to your offer!`);
+    }
+
+    async function addStockToOffer(symbol) {
+      if (!_activeTrade) return;
+      const qty = parseInt(document.getElementById(`offer-stock-qty-${symbol}`)?.value) || 1;
+      const isSender = _activeTrade.sender_id === _currentUserId;
+      const targetSide = _pickerSide;
+      const editPartner = targetSide === 'partner';
+      const currentOffer = editPartner 
+        ? (isSender ? _activeTrade.receiver_offer : _activeTrade.sender_offer)
+        : (isSender ? _activeTrade.sender_offer : _activeTrade.receiver_offer);
+
+      const updStocks = { ...(currentOffer.stocks || {}) };
+      updStocks[symbol] = (updStocks[symbol] || 0) + qty;
+      await submitOfferUpdate({ ...currentOffer, stocks: updStocks }, targetSide);
+      showToast(editPartner ? `🎁 Requested ${qty} ${symbol} shares from partner!` : `✅ Added ${qty} ${symbol} shares to your offer!`);
+    }
+
+    async function addVehicleToOffer(assetKey) {
+      if (!_activeTrade) return;
+      const isSender = _activeTrade.sender_id === _currentUserId;
+      const targetSide = _pickerSide;
+      const editPartner = targetSide === 'partner';
+      const currentOffer = editPartner 
+        ? (isSender ? _activeTrade.receiver_offer : _activeTrade.sender_offer)
+        : (isSender ? _activeTrade.sender_offer : _activeTrade.receiver_offer);
+
+      const updVehicles = [...(currentOffer.vehicles || []), assetKey];
+      await submitOfferUpdate({ ...currentOffer, vehicles: updVehicles }, targetSide);
+      showToast(editPartner ? `🎁 Requested vehicle from partner!` : `✅ Added vehicle to your offer!`);
+    }
+
+    async function addCosmeticToOffer(itemId) {
+      if (!_activeTrade) return;
+      const qty = parseInt(document.getElementById(`offer-cosm-qty-${itemId}`)?.value) || 1;
+      const isSender = _activeTrade.sender_id === _currentUserId;
+      const targetSide = _pickerSide;
+      const editPartner = targetSide === 'partner';
+      const currentOffer = editPartner 
+        ? (isSender ? _activeTrade.receiver_offer : _activeTrade.sender_offer)
+        : (isSender ? _activeTrade.sender_offer : _activeTrade.receiver_offer);
+
+      const updCosmetics = [...(currentOffer.cosmetics || [])];
+      const existing = updCosmetics.find(c => c.item_id === itemId);
+      if (existing) existing.quantity += qty;
+      else updCosmetics.push({ item_id: itemId, quantity: qty });
+      await submitOfferUpdate({ ...currentOffer, cosmetics: updCosmetics }, targetSide);
+      showToast(editPartner ? `🎁 Requested cosmetic from partner!` : `✅ Added cosmetic to your offer!`);
+    }
+
+    async function submitOfferUpdate(newOffer, targetSide = 'self') {
+      if (!_activeTrade) return;
+      try {
+        const res = await fetch('/trade/offer/update', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ trade_id: _activeTrade.trade_id, offer: newOffer, target_side: targetSide }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          _activeTrade = data.trade;
+          _myPickerInventory = null; // refresh
+          _partnerPickerInventory = null;
+          renderSessionRoom();
+        } else {
+          showToast('⚠️ ' + (data.error || 'Failed to update offer'));
+        }
+      } catch (_) {
+        showToast('⚠️ Network error updating offer');
+      }
+    }
+
+    // ── PROPOSAL MODAL LOGIC (Select What You Offer + What You Want) ───────────
+    let _propPartnerId = null;
+    let _propPartnerName = null;
+    let _propYourInv = null;
+    let _propTheirInv = null;
+    let _antiScamTimer = null;
+    let _antiScamSeconds = 5;
+
+    async function openProposalModal(targetId, targetName) {
+      _propPartnerId = targetId;
+      _propPartnerName = targetName;
+      document.getElementById('proposal-modal-title').textContent = `🤝 Propose Trade with ${targetName}`;
+      document.getElementById('proposal-modal').style.display = 'flex';
+
+      document.getElementById('prop-your-gems').value = 0;
+      document.getElementById('prop-their-gems').value = 0;
+      document.getElementById('prop-your-stocks-list').innerHTML = '<div>Loading assets...</div>';
+      document.getElementById('prop-their-stocks-list').innerHTML = '<div>Loading assets...</div>';
+
+      try {
+        // Fetch both inventories in parallel
+        const [myRes, theirRes] = await Promise.all([
+          fetch(`/trade/inventory/full/${_currentUserId}`, { headers: getAuthHeaders() }),
+          fetch(`/trade/inventory/full/${targetId}`, { headers: getAuthHeaders() })
+        ]);
+        const myData = await myRes.json();
+        const theirData = await theirRes.json();
+
+        _propYourInv = myData.ok ? myData.inventory : null;
+        _propTheirInv = theirData.ok ? theirData.inventory : null;
+
+        if (_propYourInv) {
+          const availGems = Number(_propYourInv.gems || 0);
+          _currentUserBalance = availGems;
+          const propAvail = document.getElementById('prop-available-gems');
+          if (propAvail) propAvail.textContent = availGems.toLocaleString();
+          const pill = document.getElementById('user-gems-pill');
+          if (pill) pill.textContent = `${availGems.toLocaleString()} 💎`;
+        }
+        if (_propTheirInv) {
+          const partnerGems = Number(_propTheirInv.gems || 0);
+          const propPart = document.getElementById('prop-partner-available-gems');
+          if (propPart) propPart.textContent = partnerGems.toLocaleString();
+        }
+
+        renderProposalSide('your', _propYourInv);
+        renderProposalSide('their', _propTheirInv);
+        calcProposalFairness();
+      } catch (err) {
+        showToast('⚠️ Failed to load trader inventory');
+      }
+    }
+
+    function closeProposalModal() {
+      document.getElementById('proposal-modal').style.display = 'none';
+    }
+
+    function fillPropMaxGems() {
+      if (_propYourInv) {
+        document.getElementById('prop-your-gems').value = Number(_propYourInv.gems || 0);
+        calcProposalFairness();
+      }
+    }
+
+    function renderProposalSide(side, inv) {
+      if (!inv) return;
+      const prefix = `prop-${side}`;
+
+      // Stocks
+      const stockList = document.getElementById(`${prefix}-stocks-list`);
+      if (inv.stocks && inv.stocks.length) {
+        stockList.innerHTML = inv.stocks.map(s => `
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--s1);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:0.75rem;">
+            <div>
+              <strong>${s.symbol}</strong> <span style="color:var(--text-dim);">(${s.shares.toLocaleString()} sh)</span>
+              <div style="color:var(--accent);font-size:0.68rem;">~${(s.current_price || 0).toLocaleString()} 💎/sh</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <input type="number" id="${prefix}-stock-${s.symbol}" min="0" max="${s.shares}" value="0" oninput="calcProposalFairness()" data-price="${s.current_price || 0}" style="width:65px;background:var(--s2);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:3px 6px;font-size:0.75rem;outline:none;" />
+            </div>
+          </div>
+        `).join('');
+      } else {
+        stockList.innerHTML = '<div style="color:var(--text-dim);font-size:0.75rem;">No stocks.</div>';
+      }
+
+      // Vehicles
+      const vehList = document.getElementById(`${prefix}-vehicles-list`);
+      if (inv.vehicles && inv.vehicles.length) {
+        vehList.innerHTML = inv.vehicles.map((v, i) => {
+          const vKey = typeof v === 'object' ? (v.asset_key || v.custom_name) : v;
+          const vName = typeof v === 'object' ? (v.custom_name || v.name || v.asset_key) : v;
+          const isSeasonal = typeof v === 'object' && v.is_seasonal;
+          return `
+            <label style="display:flex;align-items:center;gap:8px;background:var(--s1);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:0.75rem;cursor:pointer;">
+              <input type="checkbox" class="${prefix}-veh-check" value="${escHtml(vKey)}" onchange="calcProposalFairness()" data-worth="${isSeasonal ? 50000 : 20000}" />
+              <div style="flex:1;">
+                <div>🏎️ <strong>${escHtml(vName)}</strong></div>
+                <div style="color:${isSeasonal ? 'var(--accent)' : 'var(--text-dim)'};font-size:0.68rem;">${isSeasonal ? 'Limited Seasonal' : 'Standard Vehicle'}</div>
+              </div>
+            </label>
+          `;
+        }).join('');
+      } else {
+        vehList.innerHTML = '<div style="color:var(--text-dim);font-size:0.75rem;">No vehicles.</div>';
+      }
+
+      // Cosmetics (duplicate quantities supported!)
+      const cosmList = document.getElementById(`${prefix}-cosmetics-list`);
+      if (inv.cosmetics && inv.cosmetics.length) {
+        cosmList.innerHTML = inv.cosmetics.map(c => `
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--s1);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:0.75rem;">
+            <div>
+              <strong>${escHtml(c.name || c.item_id)}</strong>
+              <div style="color:var(--text-dim);font-size:0.68rem;">Owned: x${c.quantity || 1} · ${c.rarity || 'Rare'}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <input type="number" class="${prefix}-cosm-input" data-id="${escHtml(c.item_id)}" min="0" max="${c.quantity || 1}" value="0" oninput="calcProposalFairness()" data-worth="5000" style="width:55px;background:var(--s2);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:3px 6px;font-size:0.75rem;outline:none;" />
+            </div>
+          </div>
+        `).join('');
+      } else {
+        cosmList.innerHTML = '<div style="color:var(--text-dim);font-size:0.75rem;">No cosmetics.</div>';
+      }
+    }
+
+    function calcProposalFairness() {
+      // 1. Calculate Your Offer Worth
+      let yourWorth = Number(document.getElementById('prop-your-gems')?.value || 0);
+      document.querySelectorAll('#prop-your-stocks-list input').forEach(inp => {
+        const sh = Number(inp.value || 0);
+        const p = Number(inp.getAttribute('data-price') || 0);
+        yourWorth += Math.round(sh * p);
+      });
+      document.querySelectorAll('.prop-your-veh-check:checked').forEach(chk => {
+        yourWorth += Number(chk.getAttribute('data-worth') || 20000);
+      });
+      document.querySelectorAll('.prop-your-cosm-input').forEach(inp => {
+        const qty = Number(inp.value || 0);
+        yourWorth += (qty * Number(inp.getAttribute('data-worth') || 5000));
+      });
+
+      // 2. Calculate Their Requested Worth
+      let theirWorth = Number(document.getElementById('prop-their-gems')?.value || 0);
+      document.querySelectorAll('#prop-their-stocks-list input').forEach(inp => {
+        const sh = Number(inp.value || 0);
+        const p = Number(inp.getAttribute('data-price') || 0);
+        theirWorth += Math.round(sh * p);
+      });
+      document.querySelectorAll('.prop-their-veh-check:checked').forEach(chk => {
+        theirWorth += Number(chk.getAttribute('data-worth') || 20000);
+      });
+      document.querySelectorAll('.prop-their-cosm-input').forEach(inp => {
+        const qty = Number(inp.value || 0);
+        theirWorth += (qty * Number(inp.getAttribute('data-worth') || 5000));
+      });
+
+      document.getElementById('prop-your-worth').textContent = `Est: ${yourWorth.toLocaleString()} 💎`;
+      document.getElementById('prop-their-worth').textContent = `Est: ${theirWorth.toLocaleString()} 💎`;
+
+      const ratioElem = document.getElementById('prop-fairness-ratio');
+      const labelElem = document.getElementById('prop-fairness-label');
+
+      if (yourWorth === 0 && theirWorth === 0) {
+        labelElem.textContent = '⚖️ Select items to evaluate fairness';
+        labelElem.style.color = 'var(--text-dim)';
+        ratioElem.textContent = '—';
+        return;
+      }
+
+      const ratio = theirWorth > 0 ? (yourWorth / theirWorth) : 999;
+      ratioElem.textContent = `${ratio.toFixed(2)}x Value Ratio`;
+
+      if (ratio >= 0.85 && ratio <= 1.15) {
+        labelElem.textContent = '🟢 Balanced & Fair Trade (~1:1 value)';
+        labelElem.style.color = 'var(--green)';
+      } else if (ratio > 1.15) {
+        labelElem.textContent = `🔵 Generous Offer (In ${_propPartnerName}'s favor)`;
+        labelElem.style.color = 'var(--blue)';
+      } else {
+        labelElem.textContent = `🟡 Demanding Offer (In your favor)`;
+        labelElem.style.color = 'var(--accent)';
+      }
+    }
+
+    async function submitTradeProposal() {
+      if (!_propPartnerId) return;
+
+      // Build Your Offer
+      const yourOffer = { gems: Number(document.getElementById('prop-your-gems')?.value || 0), stocks: {}, vehicles: [], cosmetics: [] };
+      document.querySelectorAll('#prop-your-stocks-list input').forEach(inp => {
+        const sh = Number(inp.value || 0);
+        if (sh > 0) {
+          const sym = inp.id.replace('prop-your-stock-', '');
+          yourOffer.stocks[sym] = sh;
+        }
+      });
+      document.querySelectorAll('.prop-your-veh-check:checked').forEach(chk => {
+        yourOffer.vehicles.push(chk.value);
+      });
+      document.querySelectorAll('.prop-your-cosm-input').forEach(inp => {
+        const qty = Number(inp.value || 0);
+        if (qty > 0) yourOffer.cosmetics.push({ item_id: inp.getAttribute('data-id'), quantity: qty });
+      });
+
+      // Build Wants From Partner
+      const theirWants = { gems: Number(document.getElementById('prop-their-gems')?.value || 0), stocks: {}, vehicles: [], cosmetics: [] };
+      document.querySelectorAll('#prop-their-stocks-list input').forEach(inp => {
+        const sh = Number(inp.value || 0);
+        if (sh > 0) {
+          const sym = inp.id.replace('prop-their-stock-', '');
+          theirWants.stocks[sym] = sh;
+        }
+      });
+      document.querySelectorAll('.prop-their-veh-check:checked').forEach(chk => {
+        theirWants.vehicles.push(chk.value);
+      });
+      document.querySelectorAll('.prop-their-cosm-input').forEach(inp => {
+        const qty = Number(inp.value || 0);
+        if (qty > 0) theirWants.cosmetics.push({ item_id: inp.getAttribute('data-id'), quantity: qty });
+      });
+
+      // Verify at least one item is proposed
+      const hasOffer = yourOffer.gems > 0 || Object.keys(yourOffer.stocks).length > 0 || yourOffer.vehicles.length > 0 || yourOffer.cosmetics.length > 0;
+      const hasWants = theirWants.gems > 0 || Object.keys(theirWants.stocks).length > 0 || theirWants.vehicles.length > 0 || theirWants.cosmetics.length > 0;
+
+      if (!hasOffer && !hasWants) {
+        showToast('⚠️ Please select at least one item or gem amount to trade');
+        return;
+      }
+
+      try {
+        const res = await fetch('/trade/create', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            target_user_id: _propPartnerId,
+            initial_offer: yourOffer,
+            initial_wants: theirWants
+          })
+        });
+        const data = await res.json();
+        if (data.ok && data.trade) {
+          _activeTrade = data.trade;
+          closeProposalModal();
+          showToast(`🎉 Trade proposal sent to ${_propPartnerName}! Both players received Discord DMs.`);
+          showSessionView();
+        } else {
+          showToast('⚠️ ' + (data.error || 'Failed to create trade proposal'));
+        }
+      } catch (err) {
+        showToast('⚠️ Network error creating trade proposal');
+      }
+    }
+
+    async function loadActiveTrade() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlTradeId = urlParams.get('trade_id');
+      const endpoint = urlTradeId ? `/trade/session/${urlTradeId}` : '/trade/active';
+
+      try {
+        const res = await fetch(endpoint, { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.ok && (data.trade || data.active_trade)) {
+          _activeTrade = data.trade || data.active_trade;
+          renderSessionRoom();
+        }
+      } catch (_) {}
+    }
+
+    function renderSessionRoom() {
+      if (!_activeTrade) return;
+      document.getElementById('room-trade-id').textContent = `Trade #${_activeTrade.trade_id}`;
+      
+      // Update 24h Expiry Countdown
+      if (_activeTrade.expires_at) {
+        const expMs = new Date(_activeTrade.expires_at).getTime();
+        const diffMs = expMs - Date.now();
+        if (diffMs > 0) {
+          const hrs = Math.floor(diffMs / 3600000);
+          const mins = Math.floor((diffMs % 3600000) / 60000);
+          document.getElementById('room-expiry-timer').textContent = `⏳ Expires in: ${hrs}h ${mins}m`;
+        } else {
+          document.getElementById('room-expiry-timer').textContent = `⌛ Expired`;
+        }
+      }
+
+      const isSender = _activeTrade.sender_id === _currentUserId;
+      const yourOffer = isSender ? _activeTrade.sender_offer : _activeTrade.receiver_offer;
+      const partnerOffer = isSender ? _activeTrade.receiver_offer : _activeTrade.sender_offer;
+      const yourLocked = isSender ? _activeTrade.sender_locked : _activeTrade.receiver_locked;
+      const partnerLocked = isSender ? _activeTrade.receiver_locked : _activeTrade.sender_locked;
+
+      renderTrayList(yourOffer, 'session-your-offer', 'tray-your-worth');
+      renderTrayList(partnerOffer, 'session-partner-offer', 'tray-partner-worth');
+
+      // Live Fairness Meter in Session Room
+      const yVal = Number(yourOffer.gems || 0) + (yourOffer.vehicles?.length || 0) * 20000 + (yourOffer.cosmetics?.length || 0) * 5000;
+      const pVal = Number(partnerOffer.gems || 0) + (partnerOffer.vehicles?.length || 0) * 20000 + (partnerOffer.cosmetics?.length || 0) * 5000;
+      const fairnessPill = document.getElementById('room-fairness-pill');
+      if (yVal > 0 || pVal > 0) {
+        const ratio = pVal > 0 ? (yVal / pVal) : 99;
+        if (ratio >= 0.85 && ratio <= 1.15) {
+          fairnessPill.textContent = '🟢 1:1 Balanced';
+          fairnessPill.style.color = 'var(--green)';
+        } else if (ratio > 1.15) {
+          fairnessPill.textContent = '🔵 In Partner Favor';
+          fairnessPill.style.color = 'var(--blue)';
+        } else {
+          fairnessPill.textContent = '🟡 In Your Favor';
+          fairnessPill.style.color = 'var(--accent)';
+        }
+      }
+
+      // Lock & Accept Buttons
+      const lockBtn = document.getElementById('room-lock-btn');
+      lockBtn.textContent = yourLocked ? '🔓 Unlock' : '🔒 Lock Offer';
+      lockBtn.className = yourLocked ? 'btn btn-danger' : 'btn btn-accent';
+
+      const acceptBtn = document.getElementById('room-accept-btn');
+      if (yourLocked && partnerLocked && _activeTrade.status !== 'completed') {
+        acceptBtn.disabled = false;
+        acceptBtn.style.opacity = '1';
+      } else {
+        acceptBtn.disabled = true;
+        acceptBtn.style.opacity = '0.4';
+      }
+
+      // Render Messages
+      const chatBox = document.getElementById('trade-chat-messages');
+      const msgs = _activeTrade.messages || [];
+      if (!msgs.length) {
+        chatBox.innerHTML = '<div style="color:var(--text-dim);font-size:0.8rem;">No messages yet.</div>';
+      } else {
+        chatBox.innerHTML = msgs.map(m => `
+          <div class="chat-msg">
+            <div class="chat-msg-head">
+              <strong style="color:var(--accent);">${escHtml(m.from_username)}</strong>
+              <span>${new Date(m.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+            </div>
+            <div>${escHtml(m.text)}</div>
+          </div>
+        `).join('');
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    }
+
+    function renderTrayList(offer, listId, worthId) {
+      const container = document.getElementById(listId);
+      const items = [];
+      let totalGems = Number(offer.gems || 0);
+
+      if (offer.gems > 0) {
+        items.push(`<div class="offer-pill"><span>💎 ${offer.gems.toLocaleString()} Gems</span></div>`);
+      }
+      if (offer.stocks) {
+        for (const [sym, shares] of Object.entries(offer.stocks)) {
+          if (shares > 0) items.push(`<div class="offer-pill"><span>📈 ${sym} (${shares} shares)</span></div>`);
+        }
+      }
+      if (offer.vehicles) {
+        for (const v of offer.vehicles) items.push(`<div class="offer-pill"><span>🏎️ ${v}</span></div>`);
+      }
+      if (offer.cosmetics) {
+        for (const c of offer.cosmetics) items.push(`<div class="offer-pill"><span>👑 ${c.item_id || c} (x${c.quantity || 1})</span></div>`);
+      }
+
+      document.getElementById(worthId).textContent = `Est. Value: ${totalGems.toLocaleString()} 💎`;
+      container.innerHTML = items.length ? items.join('') : '<div style="color:var(--text-dim);font-size:0.8rem;">Empty tray.</div>';
+    }
+
+    async function sendTradeMessage() {
+      if (!_activeTrade) return;
+      const input = document.getElementById('chat-msg-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      try {
+        const res = await fetch('/trade/message', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ trade_id: _activeTrade.trade_id, text }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          loadActiveTrade();
+        }
+      } catch (_) {}
+    }
+
+    async function toggleLockCurrentTrade() {
+      if (!_activeTrade) return;
+      const isSender = _activeTrade.sender_id === _currentUserId;
+      const currentLocked = isSender ? _activeTrade.sender_locked : _activeTrade.receiver_locked;
+      try {
+        await fetch('/trade/lock', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ trade_id: _activeTrade.trade_id, locked: !currentLocked }),
+        });
+        loadActiveTrade();
+      } catch (_) {}
+    }
+
+    // ── ANTI-SCAM 5-SECOND COUNTDOWN FINAL VERIFICATION ────────────────────────
+    function startAntiScamAccept() {
+      if (!_activeTrade) return;
+      _antiScamSeconds = 5;
+      const modal = document.getElementById('antiscam-modal');
+      const numElem = document.getElementById('antiscam-countdown-number');
+      const progElem = document.getElementById('antiscam-progress-bar');
+      modal.style.display = 'flex';
+      numElem.textContent = '5';
+      progElem.style.width = '100%';
+
+      if (_antiScamTimer) clearInterval(_antiScamTimer);
+      _antiScamTimer = setInterval(() => {
+        _antiScamSeconds--;
+        numElem.textContent = String(_antiScamSeconds);
+        progElem.style.width = `${(_antiScamSeconds / 5) * 100}%`;
+
+        if (_antiScamSeconds <= 0) {
+          clearInterval(_antiScamTimer);
+          _antiScamTimer = null;
+          modal.style.display = 'none';
+          executeAtomicTradeAccept();
+        }
+      }, 1000);
+    }
+
+    function cancelAntiScam() {
+      if (_antiScamTimer) {
+        clearInterval(_antiScamTimer);
+        _antiScamTimer = null;
+      }
+      document.getElementById('antiscam-modal').style.display = 'none';
+      showToast('🛡️ Trade accept aborted by user.');
+    }
+
+    async function executeAtomicTradeAccept() {
+      if (!_activeTrade) return;
+      try {
+        const res = await fetch('/trade/accept', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ trade_id: _activeTrade.trade_id }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          alert('🎉 TRADE COMPLETED! All assets have been swapped atomically between both accounts.');
+          loadActiveTrade();
+        } else {
+          showToast('⚠️ ' + (data.error || 'Cannot accept yet'));
+        }
+      } catch (_) {
+        showToast('⚠️ Error accepting trade');
+      }
+    }
+
+    async function cancelCurrentTrade() {
+      if (!_activeTrade) return;
+      if (!confirm('Cancel this trade session?')) return;
+      try {
+        await fetch('/trade/cancel', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ trade_id: _activeTrade.trade_id }),
+        });
+        showBrowseView();
+      } catch (_) {}
+    }
+
+    async function loadTradeHistory() {
+      const container = document.getElementById('history-ledger-list');
+      try {
+        const res = await fetch('/trade/history');
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.history)) {
+          if (!data.history.length) {
+            container.innerHTML = `
+              <div style="text-align:center;padding:48px 20px;background:var(--s1);border:1px solid var(--border);border-radius:var(--r);color:var(--text-dim);">
+                <div style="font-size:2.5rem;margin-bottom:10px;">📜</div>
+                <div style="font-weight:700;font-size:1.1rem;color:var(--text);">No Completed Trades Yet</div>
+                <div style="font-size:0.82rem;margin-top:6px;">When any two players complete an atomic swap, it is permanently logged in this public ledger.</div>
+              </div>
+            `;
+            return;
+          }
+
+          container.innerHTML = data.history.map(h => {
+            const sOfferSummary = _formatHistoryOffer(h.sender_offer);
+            const rOfferSummary = _formatHistoryOffer(h.receiver_offer);
+            return `
+              <div style="background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:18px 22px;display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:10px;">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="font-weight:800;font-size:1rem;color:var(--accent);">${escHtml(h.sender_username || h.sender_id)}</span>
+                    <span style="color:var(--text-dim);font-size:0.9rem;">↔</span>
+                    <span style="font-weight:800;font-size:1rem;color:var(--accent);">${escHtml(h.receiver_username || h.receiver_id)}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <span style="font-size:0.75rem;color:var(--text-dim);font-family:var(--mono);">Trade #${h.trade_id}</span>
+                    <span style="font-size:0.75rem;padding:3px 8px;border-radius:4px;background:rgba(52,211,153,0.15);color:var(--green);font-family:var(--mono);font-weight:700;">
+                      ✅ Completed: ${new Date(h.completed_at).toLocaleDateString()}
+                    </span>
+                  </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                  <div style="background:var(--s2);padding:10px 14px;border-radius:8px;border:1px solid var(--border);">
+                    <div style="font-size:0.7rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-bottom:6px;">${escHtml(h.sender_username || 'Sender')} Sent</div>
+                    <div style="font-size:0.8rem;line-height:1.6;">${sOfferSummary}</div>
+                  </div>
+                  <div style="background:var(--s2);padding:10px 14px;border-radius:8px;border:1px solid var(--border);">
+                    <div style="font-size:0.7rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;margin-bottom:6px;">${escHtml(h.receiver_username || 'Receiver')} Sent</div>
+                    <div style="font-size:0.8rem;line-height:1.6;">${rOfferSummary}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (_) {}
+    }
+
+    function _formatHistoryOffer(offer) {
+      if (!offer) return '<span style="color:var(--text-dim);">—</span>';
+      const parts = [];
+      if (offer.gems > 0) parts.push(`💎 <strong>${Number(offer.gems).toLocaleString()}</strong> Gems`);
+      if (offer.stocks) {
+        for (const [sym, sh] of Object.entries(offer.stocks)) {
+          if (sh > 0) parts.push(`📈 <strong>${sh}</strong> ${sym}`);
+        }
+      }
+      if (offer.vehicles && offer.vehicles.length) {
+        parts.push(...offer.vehicles.map(v => `🏎️ <strong>${escHtml(v)}</strong>`));
+      }
+      if (offer.cosmetics && offer.cosmetics.length) {
+        parts.push(...offer.cosmetics.map(c => `👑 <strong>${escHtml(c.item_id || c)}</strong> (x${c.quantity || 1})`));
+      }
+      return parts.length ? parts.join('<br>') : '<span style="color:var(--text-dim);">_Nothing_</span>';
+    }
+
+    function escHtml(str) {
+      return String(str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // Auto-check URL for trade_id
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('trade_id')) {
+      showSessionView();
+    } else {
+      showBrowseView();
+    }
+  </script>
+</body>
+</html>

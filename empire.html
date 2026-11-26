@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PCM Empire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070809;--s1:#0e1116;--s2:#141821;--s3:#1b212c;
+  --border:#23293580;--border2:#343d4f;
+  --green:#1f9d5c;--green-bright:#34d399;--green-glow:rgba(52,211,153,.18);
+  --red:#e5534b;--red-glow:rgba(229,83,75,.18);
+  --gold:#c9a25d;--gold-bright:#e3c182;--gold-glow:rgba(201,162,93,.22);
+  --blue:#6ca8e8;--purple:#b598e8;--orange:#e8a86c;
+  --text:#eef0f3;--text-dim:#8b93a3;--text-muted:#565d6c;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --display:'Fraunces','Georgia',serif;
+  --mono:'IBM Plex Mono','SF Mono','Fira Code',monospace;
+  --r:10px;--r2:16px;--r3:22px;
+  --shadow-card:0 24px 70px -28px rgba(0,0,0,.8);
+  --glass:rgba(20,24,33,.55);
+}
+[data-theme="light"]{
+  --bg:#f3f0e9;--s1:#ffffff;--s2:#f1ede4;--s3:#e9e3d6;
+  --border:#dcd5c5cc;--border2:#cdc4ae;
+  --text:#272318;--text-dim:#7a7263;--text-muted:#a59c89;
+  --gold:#a9783c;--gold-bright:#a9783c;--glass:rgba(255,255,255,.6);
+}
+html{font-size:14px}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--sans);
+  min-height:100vh;overflow-x:hidden;position:relative;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1;
+}
+
+/* ══ ANIMATED AURORA BACKGROUND ══ */
+.aurora{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.aurora span{position:absolute;display:block;border-radius:50%;filter:blur(80px);opacity:.5;mix-blend-mode:screen}
+.aurora .a1{width:46vw;height:46vw;left:-8vw;top:-10vw;background:radial-gradient(circle,rgba(201,162,93,.55),transparent 70%);animation:floatA 18s ease-in-out infinite alternate}
+.aurora .a2{width:42vw;height:42vw;right:-6vw;top:6vw;background:radial-gradient(circle,rgba(52,211,153,.40),transparent 70%);animation:floatB 22s ease-in-out infinite alternate}
+.aurora .a3{width:50vw;height:50vw;left:25vw;bottom:-20vw;background:radial-gradient(circle,rgba(108,168,232,.35),transparent 70%);animation:floatC 26s ease-in-out infinite alternate}
+@keyframes floatA{to{transform:translate(8vw,6vw) scale(1.15)}}
+@keyframes floatB{to{transform:translate(-7vw,5vw) scale(1.2)}}
+@keyframes floatC{to{transform:translate(4vw,-8vw) scale(1.1)}}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::selection{background:var(--gold-glow);color:var(--gold-bright)}
+
+/* ══ LOGIN ══ */
+#login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:28px;padding:20px}
+.login-logo{font-family:var(--display);font-size:2.8rem;font-weight:600;letter-spacing:-.01em}
+.login-logo span{color:var(--gold-bright);font-style:italic}
+.login-sub{font-size:.85rem;color:var(--text-dim);text-align:center;max-width:320px;line-height:1.7}
+.login-box{background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--border2);border-radius:var(--r2);padding:36px;width:340px;box-shadow:var(--shadow-card)}
+.token-checking{text-align:center;padding:20px 0}
+.token-spinner{width:30px;height:30px;border:2.5px solid var(--border2);border-top-color:var(--gold-bright);border-radius:50%;animation:spin .85s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.token-error-icon{font-size:2.2rem;text-align:center;margin-bottom:10px}
+.token-error-msg{font-size:.95rem;color:var(--gold-bright);text-align:center;margin-bottom:8px;font-weight:700;font-family:var(--display)}
+.token-error-sub{font-size:.78rem;color:var(--text-dim);text-align:center;line-height:1.65}
+.token-error-sub strong{color:var(--text)}
+
+/* ══ HEADER ══ */
+header{background:rgba(10,12,16,.6);backdrop-filter:blur(16px) saturate(150%);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:11px;font-size:1.05rem;font-weight:700;font-family:var(--display);cursor:pointer;transition:opacity .2s}
+.logo:hover{opacity:.8}
+.logo-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:800;color:#1a1305;font-family:var(--sans);background:linear-gradient(135deg,var(--gold-bright),var(--gold));box-shadow:0 4px 18px -4px rgba(201,162,93,.6)}
+.header-center{display:flex;gap:2px;background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:3px}
+.nav-btn{background:none;border:none;color:var(--text-dim);padding:8px 16px;border-radius:9px;cursor:pointer;font-size:.81rem;font-weight:600;transition:all .2s}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:#0a0c10;background:linear-gradient(135deg,var(--gold-bright),var(--gold));box-shadow:0 2px 12px -2px rgba(201,162,93,.5)}
+.header-right{display:flex;align-items:center;gap:12px}
+.balance-pill{background:var(--gold-glow);border:1px solid rgba(201,162,93,.3);padding:6px 14px;border-radius:14px;font-family:var(--mono);font-size:.8rem;color:var(--gold-bright);font-weight:600}
+.user-chip{display:flex;align-items:center;gap:9px;background:var(--s2);border:1px solid var(--border);padding:5px 13px 5px 6px;border-radius:22px}
+.user-chip-avatar{width:26px;height:26px;border-radius:50%;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.user-chip-name{font-size:.78rem;font-weight:600}
+.icon-btn{width:36px;height:36px;border-radius:10px;background:var(--s2);border:1px solid var(--border);color:var(--text-dim);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.icon-btn:hover{color:var(--gold-bright);border-color:var(--gold);transform:rotate(25deg)}
+
+/* ══ LAYOUT ══ */
+.page{display:none;max-width:1280px;margin:0 auto;padding:30px 24px 60px}
+.page.active{display:block}
+.reveal{opacity:0;transform:translateY(20px);animation:reveal .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes reveal{to{opacity:1;transform:none}}
+.d1{animation-delay:.05s}.d2{animation-delay:.13s}.d3{animation-delay:.21s}.d4{animation-delay:.29s}.d5{animation-delay:.37s}
+
+/* ══ HERO ══ */
+.empire-hero{position:relative;display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;
+  background:linear-gradient(150deg,var(--s2),var(--s1));border:1px solid var(--border2);border-radius:var(--r3);
+  padding:40px;margin-bottom:26px;overflow:hidden;box-shadow:var(--shadow-card)}
+.empire-hero::before{content:"";position:absolute;top:-40%;right:-10%;width:420px;height:420px;background:radial-gradient(circle,var(--gold-glow),transparent 70%);pointer-events:none;animation:floatA 14s ease-in-out infinite alternate}
+
+/* Net-worth ring */
+.nw-ring{position:relative;width:200px;height:200px;flex-shrink:0}
+.nw-ring svg{transform:rotate(-90deg)}
+.nw-ring .track{fill:none;stroke:var(--s3);stroke-width:13}
+.nw-ring .prog{fill:none;stroke:url(#goldgrad);stroke-width:13;stroke-linecap:round;stroke-dasharray:565;stroke-dashoffset:565;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 8px rgba(227,193,130,.5))}
+.nw-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.nw-ring-rankemoji{font-size:2.4rem;line-height:1}
+.nw-ring-pct{font-family:var(--mono);font-size:.72rem;color:var(--text-dim);margin-top:4px}
+
+.hero-info{position:relative;z-index:1}
+.hero-rank{font-family:var(--display);font-size:2.2rem;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.hero-rank .crown-tag{font-size:.7rem;vertical-align:middle;background:var(--gold-glow);border:1px solid rgba(201,162,93,.4);color:var(--gold-bright);padding:3px 10px;border-radius:8px;margin-left:10px;font-family:var(--sans);font-weight:700;letter-spacing:.04em}
+.hero-sub{color:var(--text-dim);font-size:.9rem;margin-top:4px;font-style:italic}
+.hero-networth{font-family:var(--display);font-size:3.4rem;font-weight:900;color:var(--gold-bright);margin:14px 0 4px;letter-spacing:-.02em;line-height:1;text-shadow:0 4px 30px rgba(201,162,93,.3)}
+.hero-networth-label{font-size:.66rem;text-transform:uppercase;letter-spacing:.14em;color:var(--text-dim);font-weight:700}
+.hero-progress{margin-top:18px;max-width:420px}
+.hero-progress-label{display:flex;justify-content:space-between;font-size:.72rem;color:var(--text-dim);margin-bottom:7px;font-family:var(--mono)}
+.hero-progress-bar{height:9px;border-radius:5px;background:var(--s3);overflow:hidden;border:1px solid var(--border);position:relative}
+.hero-progress-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--gold),var(--gold-bright));width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden}
+.hero-progress-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:shimmer 2.4s linear infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+
+/* ══ BREAKDOWN GRID ══ */
+.section-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--text-dim);margin-bottom:14px;font-weight:700}
+.breakdown-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:30px}
+.bd-card{position:relative;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--r2);padding:20px;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;transform-style:preserve-3d}
+.bd-card:hover{border-color:var(--border2);box-shadow:0 20px 50px -24px rgba(0,0,0,.7)}
+.bd-card-icon{font-size:1.5rem;margin-bottom:10px;display:block}
+.bd-card-label{font-size:.64rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);font-weight:600}
+.bd-card-val{font-family:var(--display);font-size:1.55rem;font-weight:700;margin-top:5px}
+.bd-card-bar{height:4px;border-radius:2px;background:var(--s3);margin-top:12px;overflow:hidden}
+.bd-card-bar i{display:block;height:100%;border-radius:2px;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.bd-cash i{background:var(--green-bright)}.bd-stocks i{background:var(--blue)}
+.bd-prop i{background:var(--gold-bright)}.bd-biz i{background:var(--purple)}.bd-garage i{background:var(--orange)}
+
+/* ══ DAILY + ACTION CARDS ══ */
+.empire-cols{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-bottom:30px}
+@media(max-width:820px){.empire-cols{grid-template-columns:1fr}.empire-hero{grid-template-columns:1fr;text-align:center;justify-items:center}}
+.panel{background:linear-gradient(160deg,var(--s2),var(--s1));border:1px solid var(--border2);border-radius:var(--r2);padding:26px}
+.panel-title{font-family:var(--display);font-size:1.15rem;font-weight:600;margin-bottom:6px}
+.panel-sub{font-size:.8rem;color:var(--text-dim);margin-bottom:18px;line-height:1.5}
+.daily-amount{font-family:var(--display);font-size:2.4rem;font-weight:900;color:var(--gold-bright);margin:6px 0}
+.daily-streak{font-size:.8rem;color:var(--text-dim);font-family:var(--mono);margin-bottom:18px}
+.daily-streak b{color:var(--orange)}
+.btn{width:100%;padding:14px;border:none;border-radius:var(--r);font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.01em;font-family:var(--sans)}
+.btn.gold{background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#1a1305}
+.btn.gold:hover{filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 12px 30px -10px rgba(201,162,93,.6)}
+.btn:disabled{opacity:.5;cursor:not-allowed;filter:none;transform:none;box-shadow:none}
+.rank-ladder{display:flex;flex-direction:column;gap:8px}
+.rank-step{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:var(--r);border:1px solid var(--border);background:var(--s1);font-size:.82rem;transition:all .2s}
+.rank-step.cur{border-color:var(--gold);background:var(--gold-glow);color:var(--gold-bright);font-weight:700}
+.rank-step.done{opacity:.5}
+.rank-step .thr{margin-left:auto;font-family:var(--mono);font-size:.72rem;color:var(--text-dim)}
+
+/* ══ LEADERBOARD ══ */
+.lb-card{background:linear-gradient(160deg,var(--s2),var(--s1));border:1px solid var(--border);border-radius:var(--r2);padding:24px}
+.lb-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--border);transition:transform .2s}
+.lb-row:hover{transform:translateX(4px)}
+.lb-row:last-child{border-bottom:none}
+.lb-rank{font-family:var(--mono);font-weight:800;font-size:1rem;width:30px}
+.lb-rank.g1{color:var(--gold-bright)}.lb-rank.g2{color:#c5cdd6}.lb-rank.g3{color:var(--orange)}
+.lb-name{flex:1;font-weight:700;font-size:.9rem}
+.lb-rankname{font-size:.72rem;color:var(--text-dim)}
+.lb-amt{font-family:var(--mono);font-weight:700;color:var(--gold-bright)}
+
+/* ══ LOCKED TABS ══ */
+.locked{text-align:center;padding:70px 30px;color:var(--text-dim)}
+.locked-icon{font-size:3rem;margin-bottom:16px;opacity:.6}
+.locked h2{font-family:var(--display);font-size:1.4rem;color:var(--text);margin-bottom:8px}
+.locked p{font-size:.88rem;max-width:420px;margin:0 auto;line-height:1.6}
+
+/* ══ TOAST + CONFETTI ══ */
+.toast{position:fixed;bottom:26px;right:26px;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--border2);border-radius:var(--r);padding:14px 20px;font-size:.85rem;z-index:1000;transform:translateY(90px);opacity:0;transition:all .4s cubic-bezier(.2,.8,.2,1);box-shadow:var(--shadow-card);font-weight:600}
+.toast.show{transform:none;opacity:1}
+.toast.success{border-color:rgba(52,211,153,.4);color:var(--green-bright)}
+.toast.error{border-color:rgba(229,83,75,.4);color:var(--red)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:1001}
+
+.settings-backdrop{position:fixed;inset:0;background:rgba(5,6,9,.7);backdrop-filter:blur(3px);z-index:299;opacity:0;visibility:hidden;transition:opacity .25s}
+.settings-backdrop.open{opacity:1;visibility:visible}
+.settings-panel{position:fixed;top:0;right:0;height:100vh;width:340px;max-width:92vw;background:linear-gradient(160deg,var(--s2),var(--s1));border-left:1px solid var(--border2);z-index:300;padding:24px;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.settings-panel.open{transform:none}
+.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.settings-title{font-family:var(--display);font-size:1.2rem}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
+.theme-toggle{position:relative;width:50px;height:28px;border-radius:16px;border:1px solid var(--border2);background:var(--s1);cursor:pointer}
+.theme-toggle-thumb{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--gold-bright),var(--gold));transition:transform .25s}
+.theme-toggle.on .theme-toggle-thumb{transform:translateX(22px)}
+.close-x{background:var(--s2);border:1px solid var(--border);color:var(--text-dim);width:34px;height:34px;border-radius:var(--r);cursor:pointer;font-size:1rem}
+</style>
+</head>
+<body>
+<div class="aurora"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+<div class="grain"></div>
+<canvas id="confetti"></canvas>
+
+<div id="login-screen">
+  <div class="login-logo">PCM <span>Empire</span></div>
+  <div class="login-sub">Your full net worth, rank, and asset empire — one terminal.</div>
+  <div class="login-box" id="login-box-content">
+    <div class="token-checking"><div class="token-spinner"></div><div>Verifying your access link…</div></div>
+  </div>
+</div>
+
+<header>
+  <div class="logo" onclick="window.location.href='/hub'"><div class="logo-icon">P</div> PCM Exchange</div>
+  <div class="header-center">
+    <button class="nav-btn" onclick="window.location.href='/market'">📊 Market</button>
+    <button class="nav-btn" onclick="window.location.href='/business'">💼 Business</button>
+    <button class="nav-btn active" onclick="showPage('overview',this)">👑 Empire</button>
+    <button class="nav-btn" onclick="showPage('leaderboard',this)">🏆 Leaders</button>
+  </div>
+  <div class="header-right">
+    <div class="balance-pill" id="header-balance">0 💎</div>
+    <button class="icon-btn" onclick="toggleSettings()" title="Settings">⚙</button>
+    <div class="user-chip"><div class="user-chip-avatar">👤</div><span class="user-chip-name" id="header-name">—</span></div>
+  </div>
+</header>
+
+<div class="settings-backdrop" id="settings-backdrop" onclick="closeSettings()"></div>
+<div class="settings-panel" id="settings-panel">
+  <div class="settings-head"><div class="settings-title">⚙ Settings</div><button class="close-x" onclick="closeSettings()">✕</button></div>
+  <div class="settings-row"><div><div style="font-weight:600;font-size:.86rem">Theme</div><div style="font-size:.72rem;color:var(--text-dim)">Dark / light mode</div></div>
+    <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()"><span class="theme-toggle-thumb"></span></button></div>
+</div>
+
+<!-- OVERVIEW -->
+<div class="page active" id="page-overview">
+  <div class="empire-hero reveal d1">
+    <div class="nw-ring">
+      <svg width="200" height="200" viewBox="0 0 200 200">
+        <defs><linearGradient id="goldgrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#e3c182"/><stop offset="1" stop-color="#c9a25d"/></linearGradient></defs>
+        <circle class="track" cx="100" cy="100" r="90"/>
+        <circle class="prog" id="nw-prog" cx="100" cy="100" r="90"/>
+      </svg>
+      <div class="nw-ring-center">
+        <div class="nw-ring-rankemoji" id="rank-emoji">🪨</div>
+        <div class="nw-ring-pct" id="rank-pct">—</div>
+      </div>
+    </div>
+    <div class="hero-info">
+      <div class="hero-rank" id="hero-rank">—<span class="crown-tag" id="crown-tag" style="display:none">👑 CROWN</span></div>
+      <div class="hero-sub" id="hero-sub">—</div>
+      <div class="hero-networth" id="hero-networth">0</div>
+      <div class="hero-networth-label">Total Net Worth 💎</div>
+      <div class="hero-progress">
+        <div class="hero-progress-label"><span id="prog-cur">—</span><span id="prog-next">—</span></div>
+        <div class="hero-progress-bar"><div class="hero-progress-fill" id="prog-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label reveal d2">Net Worth Breakdown</div>
+  <div class="breakdown-grid reveal d2" id="breakdown"></div>
+
+  <div class="empire-cols">
+    <div class="panel reveal d3">
+      <div class="panel-title">🎁 Daily Bonus</div>
+      <div class="panel-sub">Claim your daily 💎. Keep a streak for bigger rewards (+100/day, max +2,000).</div>
+      <div class="daily-amount" id="daily-amount">+0 💎</div>
+      <div class="daily-streak">Current streak: <b id="daily-streak">0 days</b></div>
+      <button class="btn gold" id="daily-btn" onclick="claimDaily()">🎁 Claim Daily Bonus</button>
+    </div>
+    <div class="panel reveal d4">
+      <div class="panel-title">🎖️ Rank Ladder</div>
+      <div class="panel-sub">Climb the empire ranks as your net worth grows.</div>
+      <div class="rank-ladder" id="rank-ladder"></div>
+    </div>
+  </div>
+
+  <div class="section-label reveal d5">Jump To</div>
+  <div class="breakdown-grid reveal d5">
+    <div class="bd-card" style="cursor:pointer" onclick="window.location.href='/business'"><span class="bd-card-icon">💼</span><div class="bd-card-label">Manage</div><div class="bd-card-val" style="font-size:1.1rem">Businesses</div></div>
+    <div class="bd-card" style="cursor:pointer" onclick="window.location.href='/market'"><span class="bd-card-icon">📊</span><div class="bd-card-label">Trade</div><div class="bd-card-val" style="font-size:1.1rem">Stock Market</div></div>
+    <div class="bd-card" style="cursor:pointer" onclick="showPage('realestate')"><span class="bd-card-icon">🏠</span><div class="bd-card-label">Soon</div><div class="bd-card-val" style="font-size:1.1rem">Real Estate</div></div>
+    <div class="bd-card" style="cursor:pointer" onclick="showPage('garage')"><span class="bd-card-icon">🚗</span><div class="bd-card-label">Soon</div><div class="bd-card-val" style="font-size:1.1rem">Garage</div></div>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="page" id="page-leaderboard">
+  <div class="section-label">🏆 Richest Empires — Total Net Worth</div>
+  <div class="lb-card" id="lb-list"><div style="color:var(--text-dim);text-align:center;padding:30px">Loading…</div></div>
+</div>
+
+<!-- REAL ESTATE (locked) -->
+<div class="page" id="page-realestate">
+  <div class="locked"><div class="locked-icon">🏠</div><h2>Real Estate — Coming Next</h2>
+    <p>Buy, collect rent, and upgrade properties right here. The backend is ready — the dashboard is being built next. For now, use <strong>/buyproperty</strong>, <strong>/collectrent</strong> and <strong>/myproperties</strong> in Discord.</p></div>
+</div>
+
+<!-- GARAGE (locked) -->
+<div class="page" id="page-garage">
+  <div class="locked"><div class="locked-icon">🚗</div><h2>Garage — Coming Next</h2>
+    <p>Collect cars, yachts and jets with income-boosting perks. Coming to the web soon. For now, use <strong>/carshop</strong>, <strong>/buyasset</strong> and <strong>/mygarage</strong> in Discord.</p></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPERUSER_ID="823861966664892417";
+const PCM_SESSION_KEY="pcm_session_v1";
+function saveSession(uid,username){try{localStorage.setItem(PCM_SESSION_KEY,JSON.stringify({user_id:uid,username}));}catch{}}
+function loadSession(){try{const r=localStorage.getItem(PCM_SESSION_KEY);return r?JSON.parse(r):null;}catch{return null;}}
+function clearSession(){try{localStorage.removeItem(PCM_SESSION_KEY);}catch{}}
+
+const API={
+  empire:(uid)=>fetch("/empire.json?user_id="+uid+"&t="+Date.now()).then(r=>r.json()).catch(()=>null),
+  leaders:()=>fetch("/empire/leaders?t="+Date.now()).then(r=>r.json()).catch(()=>null),
+  post:(ep,b)=>fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json()),
+};
+
+let currentUser=null, empireData=null;
+
+// ── LOGIN ──
+async function initLogin(){
+  const box=document.getElementById("login-box-content");
+  const params=new URLSearchParams(window.location.search);
+  const token=params.get("token");
+  if(token){
+    try{
+      const res=await fetch("/auth/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token})});
+      const data=await res.json();
+      if(res.ok&&data.ok){window.history.replaceState({},"",window.location.pathname);saveSession(data.user_id,data.username);loginAs(data.user_id,data.username);return;}
+    }catch{}
+  }
+  const saved=loadSession();
+  if(saved&&saved.user_id){
+    try{
+      const res=await fetch("/auth/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user_id:saved.user_id})});
+      const data=await res.json();
+      if(res.ok&&data.ok){loginAs(data.user_id,data.username);return;}
+    }catch{loginAs(saved.user_id,saved.username);return;}
+    clearSession();
+  }
+  box.innerHTML=`<div class="token-error-icon">🔒</div><div class="token-error-msg">Access Restricted</div>
+    <div class="token-error-sub">This dashboard needs a personal link.<br><br>Run <strong>/empirepanel</strong> or <strong>/hub</strong> in Discord to get yours.</div>`;
+}
+function loginAs(uid,username){
+  currentUser={id:uid,name:username||"User "+uid.slice(-4),isAdmin:uid===SUPERUSER_ID};
+  saveSession(uid,currentUser.name);
+  document.getElementById("login-screen").style.display="none";
+  document.getElementById("header-name").textContent=currentUser.name;
+  startApp();
+}
+
+// ── SETTINGS ──
+const SET_KEY="pcm_settings_v1";
+let settings={theme:"dark"};
+try{settings={...settings,...JSON.parse(localStorage.getItem(SET_KEY)||"{}")};}catch{}
+function applySettings(){
+  document.documentElement.setAttribute("data-theme",settings.theme);
+  document.getElementById("theme-toggle").classList.toggle("on",settings.theme==="light");
+}
+function toggleTheme(){settings.theme=settings.theme==="light"?"dark":"light";try{localStorage.setItem(SET_KEY,JSON.stringify(settings));}catch{}applySettings();}
+function toggleSettings(){document.getElementById("settings-panel").classList.toggle("open");document.getElementById("settings-backdrop").classList.toggle("open");}
+function closeSettings(){document.getElementById("settings-panel").classList.remove("open");document.getElementById("settings-backdrop").classList.remove("open");}
+
+// ── ROUTING ──
+function showPage(id,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");
+  if(btn)btn.classList.add("active");
+  if(id==="leaderboard")loadLeaders();
+}
+
+// ── HELPERS ──
+const fmtN=v=>Math.round(v).toLocaleString();
+function countUp(el,target,suffix=""){
+  const dur=1200,start=performance.now(),from=0;
+  function tick(now){
+    const t=Math.min(1,(now-start)/dur);
+    const eased=1-Math.pow(1-t,3);
+    el.textContent=fmtN(from+(target-from)*eased)+suffix;
+    if(t<1)requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+// ── APP ──
+async function startApp(){applySettings();await loadEmpire();}
+
+async function loadEmpire(){
+  const d=await API.empire(currentUser.id);
+  if(!d||!d.ok)return;
+  empireData=d;
+  const nw=d.net_worth;
+  document.getElementById("header-balance").textContent=fmtN(nw.cash)+" 💎";
+  document.getElementById("rank-emoji").textContent=(d.rank.match(/\p{Emoji}/u)||["👑"])[0];
+  document.getElementById("hero-rank").childNodes[0].nodeValue=d.rank;
+  document.getElementById("hero-sub").textContent=d.rank_sub;
+  countUp(document.getElementById("hero-networth"),nw.total);
+  document.getElementById("crown-tag").style.display=d.has_crown?"":"none";
+
+  // progress ring + bar to next rank
+  let pct=1, curThr=0, nextThr=nw.total;
+  if(d.next_rank){
+    const ranks=d.ranks; let cur=0;
+    for(const r of ranks){if(nw.total>=r.threshold)cur=r.threshold;}
+    curThr=cur; nextThr=d.next_rank.threshold;
+    pct=Math.max(0,Math.min(1,(nw.total-curThr)/(nextThr-curThr||1)));
+    document.getElementById("prog-cur").textContent=fmtN(nw.total)+" 💎";
+    document.getElementById("prog-next").textContent=d.next_rank.title+" · "+fmtN(d.next_rank.needed)+" to go";
+  }else{
+    document.getElementById("prog-cur").textContent="MAX RANK";
+    document.getElementById("prog-next").textContent="👑 You've maxed out";
+  }
+  setTimeout(()=>{
+    document.getElementById("nw-prog").style.strokeDashoffset=565*(1-pct);
+    document.getElementById("rank-pct").textContent=Math.round(pct*100)+"%";
+    document.getElementById("prog-fill").style.width=(pct*100)+"%";
+  },150);
+
+  // breakdown
+  const max=Math.max(nw.cash,nw.stocks,nw.properties,nw.businesses,nw.garage,1);
+  const bd=[
+    {k:"cash",icon:"💵",label:"Cash",val:nw.cash,cls:"bd-cash"},
+    {k:"stocks",icon:"📈",label:"Stocks",val:nw.stocks,cls:"bd-stocks"},
+    {k:"properties",icon:"🏠",label:"Real Estate",val:nw.properties,cls:"bd-prop"},
+    {k:"businesses",icon:"💼",label:"Businesses",val:nw.businesses,cls:"bd-biz"},
+    {k:"garage",icon:"🚗",label:"Assets",val:nw.garage,cls:"bd-garage"},
+  ];
+  document.getElementById("breakdown").innerHTML=bd.map(c=>`
+    <div class="bd-card ${c.cls}" data-tilt>
+      <span class="bd-card-icon">${c.icon}</span>
+      <div class="bd-card-label">${c.label}</div>
+      <div class="bd-card-val">${fmtN(c.val)} 💎</div>
+      <div class="bd-card-bar"><i style="width:0" data-w="${(c.val/max*100)}"></i></div>
+    </div>`).join("");
+  setTimeout(()=>document.querySelectorAll(".bd-card-bar i").forEach(i=>i.style.width=i.dataset.w+"%"),200);
+  attachTilt();
+
+  // daily
+  document.getElementById("daily-amount").textContent="+"+fmtN(d.daily.amount)+" 💎";
+  document.getElementById("daily-streak").textContent=d.daily.streak+" day"+(d.daily.streak===1?"":"s");
+  const db=document.getElementById("daily-btn");
+  if(d.daily.ready){db.disabled=false;db.textContent="🎁 Claim Daily Bonus";}
+  else{db.disabled=true;const h=Math.floor(d.daily.hours_left);db.textContent=`⏳ Come back in ${h}h ${Math.round((d.daily.hours_left-h)*60)}m`;}
+
+  // rank ladder
+  document.getElementById("rank-ladder").innerHTML=d.ranks.map(r=>{
+    const done=nw.total>=r.threshold;
+    const cur=d.rank.includes(r.title.replace(/\p{Emoji}/gu,"").trim());
+    return `<div class="rank-step ${cur?'cur':(done?'done':'')}">${r.title}<span class="thr">${fmtN(r.threshold)} 💎</span></div>`;
+  }).join("");
+}
+
+async function claimDaily(){
+  const res=await API.post("/empire/daily",{user_id:currentUser.id,username:currentUser.name});
+  if(res.ok){
+    toast(`🎁 +${fmtN(res.total)} 💎 claimed! (🔥 ${res.streak} day streak)`,"success");
+    fireConfetti();
+    await loadEmpire();
+  }else toast(res.error||"Could not claim.","error");
+}
+
+async function loadLeaders(){
+  const d=await API.leaders();
+  const el=document.getElementById("lb-list");
+  if(!d||!d.ok||!d.leaders.length){el.innerHTML=`<div style="color:var(--text-dim);text-align:center;padding:30px">No empires ranked yet.</div>`;return;}
+  el.innerHTML=d.leaders.map((r,i)=>`
+    <div class="lb-row">
+      <div class="lb-rank ${i===0?'g1':i===1?'g2':i===2?'g3':''}">${i<3?["🥇","🥈","🥉"][i]:(i+1)}</div>
+      <div><div class="lb-name">${r.username}${r.username===currentUser.name?' (You)':''}</div><div class="lb-rankname">${r.rank}</div></div>
+      <div class="lb-amt" style="margin-left:auto">${fmtN(r.total)} 💎</div>
+    </div>`).join("");
+}
+
+// ── 3D TILT ──
+function attachTilt(){
+  document.querySelectorAll("[data-tilt]").forEach(card=>{
+    card.onmousemove=e=>{
+      const r=card.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+      card.style.transform=`perspective(700px) rotateY(${x*8}deg) rotateX(${-y*8}deg) translateZ(6px)`;
+    };
+    card.onmouseleave=()=>card.style.transform="";
+  });
+}
+
+// ── CONFETTI ──
+function fireConfetti(){
+  const c=document.getElementById("confetti"),ctx=c.getContext("2d");
+  c.width=innerWidth;c.height=innerHeight;
+  const colors=["#e3c182","#c9a25d","#34d399","#6ca8e8","#b598e8"];
+  const parts=Array.from({length:120},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*16,vy:Math.random()*-16-4,g:.5,r:Math.random()*6+3,c:colors[Math.floor(Math.random()*colors.length)],life:1}));
+  let frame=0;
+  (function anim(){
+    ctx.clearRect(0,0,c.width,c.height);frame++;
+    parts.forEach(p=>{p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.life-=.012;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.r,p.r);});
+    ctx.globalAlpha=1;
+    if(frame<120)requestAnimationFrame(anim);else ctx.clearRect(0,0,c.width,c.height);
+  })();
+}
+
+function toast(msg,type="success"){const el=document.getElementById("toast");el.textContent=msg;el.className="toast "+type+" show";setTimeout(()=>el.classList.remove("show"),3400);}
+
+applySettings();
+initLogin();
+</script>
+</body>
+</html>
